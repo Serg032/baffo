@@ -1,0 +1,1926 @@
+```html
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>BAFFO PIZZA CLUB — Pizzería Artesanal &amp; Mapa 3D · Ciudad 10, Alcalá de Henares</title>
+
+<!-- Google Fonts: Archivo Black, Space Grotesk, Lobster, DM Sans y JetBrains Mono -->
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2? family=Archivo+Black&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,700; 1,9..40,400&family=JetBrains+Mono:wght@500;700;800&family=Lobster&family=Space+Gr otesk:wght@500;600;700&display=swap" rel="stylesheet" />
+
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com"></script>
+
+<!-- Three.js r128 (Sin dependencias externas de OrbitControls; controlador propio incluido abajo) -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
+
+<!-- Configuración Tailwind en línea con las variables oficiales -->
+<script> tailwind.config = { theme: {
+extend: { colors: { baffo: {
+orange: 'var(--orange)', orangeDeep: 'var(--orange-deep)', cyan: 'var(--cyan)',
+sky: 'var(--sky-soft)',
+cream: 'var(--cream)', creamLight: 'var(--cream-light)', redSign: 'var(--red-sign)', yellowSign: 'var(--yellow-sign)', cheese: 'var(--cheese)',
+sauceRed: 'var(--sauce-red)',
+ink: 'var(--ink)',
+muted: 'var(--muted)',
+}
+},
+fontFamily: {
+display: ['"Archivo Black"', '"Space Grotesk"', 'sans-serif'], grotesk: ['"Space Grotesk"', 'sans-serif'],
+script: ['"Lobster"', 'cursive'],
+sans: ['"DM Sans"', 'sans-serif'],
+mono: ['"JetBrains Mono"', 'monospace'],
+}
+}
+}
+};
+</script>
+
+<style>
+/*
+=====================================================================
+*/
+/* 1. PALETA OFICIAL DE MARCA BAFFO PIZZA CLUB	*/
+/*
+=====================================================================
+*/
+:root {
+--orange: #FF8200;	/* PANTONE 151 C — CTAs principales, wordmark, estados activos */
+--orange-deep: #E5620A; /* Naranja terracota de la mano, hover */
+--cyan: #59CBE8;	/* PANTONE 305 C — Sombra 3D wordmark, acentos */
+--sky-soft: #8ECBE5;	/* Fondo ovalado del emblema de la mano y masa-bigote */
+--cream: #F6EFE2;	/* Lienzo editorial principal (fondo GIF) */
+--cream-light: #FCF9F3; /* Superficie de tarjetas */
+--red-sign: #B81E1E;	/* Fondo carmesí del cartel retro luminoso */
+--yellow-sign: #FBC118; /* Amarillo dorado del cartel retro */
+--cheese: #F2E489;	/* Queso amarillo fundido del logo de porción */
+--sauce-red: #D83823;	/* Tomate del logo de porción */
+--ink: #181614;	/* Tipografía oscura nítida */
+--muted: #5C554D;	/* Texto secundario */
+--line: rgba(24, 22, 20, 0.14);
+}
+
+* {
+box-sizing: border-box;
+}
+
+body {
+background-color: var(--cream); color: var(--ink);
+font-family: 'DM Sans', sans-serif; overflow-x: hidden;
+}
+
+/* Bordes y sombras estilo editorial urbano limpio */
+.baffo-card {
+background: var(--cream-light);
+border: 2px solid var(--ink);
+box-shadow: 4px 4px 0 var(--ink);
+transition: transform 0.14s ease, box-shadow 0.14s ease;
+}
+.baffo-card:hover {
+transform: translate(-1px, -1px); box-shadow: 6px 6px 0 var(--ink);
+}
+
+.baffo-btn {
+border: 2px solid var(--ink);
+box-shadow: 3px 3px 0 var(--ink);
+transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s ease; cursor: pointer;
+}
+.baffo-btn:hover {
+transform: translate(-1.5px, -1.5px); box-shadow: 5px 5px 0 var(--ink);
+}
+.baffo-btn:active {
+transform: translate(1.5px, 1.5px); box-shadow: 1.5px 1.5px 0 var(--ink);
+}
+
+/*
+=====================================================================
+*/
+/* 2. ANIMACIÓN SUAVE DEL EMBLEMA OVALADO (MANO + MASA-BIGOTE)	*/
+/*
+=====================================================================
+*/
+@keyframes tossDough { 0%, 100% {
+transform: translate(110px, 78px) rotate(-5deg) scale(1);
+} 50% {
+transform: translate(110px, 60px) rotate(4deg) scale(1.035);
+}
+}
+@keyframes motionLinesPulse { 0%, 100% { opacity: 0.45; }
+50% { opacity: 1; }
+}
+@keyframes handPush {
+0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-4px); }
+}
+.anim-dough {
+animation: tossDough 2.8s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite; transform-origin: center;
+}
+.anim-motion {
+animation: motionLinesPulse 2.8s ease-in-out infinite;
+}
+.anim-hand {
+animation: handPush 2.8s ease-in-out infinite;
+}
+
+/*
+=====================================================================
+*/
+/* 3. CARTEL LUMINOSO RETRO OFICIAL ("BAFFO PIZZA CLUB EST. 2024")	*/
+/*
+=====================================================================
+*/
+.retro-sign {
+background-color: var(--red-sign); border: 4px solid var(--ink);
+box-shadow: 0 12px 30px rgba(24, 22, 20, 0.22), 6px 6px 0 var(--ink); position: relative;
+overflow: hidden;
+}
+.retro-sign-inner {
+border: 3px solid var(--yellow-sign); position: relative;
+}
+.retro-script-text {
+font-family: 'Lobster', cursive; color: var(--yellow-sign);
+text-shadow: 4px 5px 0px #D83823, 7px 8px 0px rgba(24, 22, 20, 0.35); line-height: 0.95;
+}
+
+/*
+=====================================================================
+*/
+/* 4. MAPA 3D Y ETIQUETAS FLOTANTES	*/
+/*
+=====================================================================
+*/
+#map3d-viewport { position: relative; width: 100%; height: 520px;
+background: #E8DFCE; border-radius: 1.25rem;
+overflow: hidden;
+touch-action: none; /* Permite girar/hacer zoom con 1 y 2 dedos en móvil */ user-select: none;
+}
+@media (min-width: 1024px) { #map3d-viewport {
+height: 580px;
+}
+}
+#map3d-viewport.is-fullscreen { position: fixed !important; inset: 12px !important;
+width: calc(100vw - 24px) !important; height: calc(100vh - 24px) !important; z-index: 80 !important;
+border: 3px solid var(--ink);
+box-shadow: 0 24px 64px rgba(0, 0, 0, 0.45);
+}
+
+.table-label-pin { position: absolute;
+transform: translate(-50%, -100%); pointer-events: auto;
+cursor: pointer;
+white-space: nowrap;
+font-family: 'JetBrains Mono', monospace; font-weight: 800;
+font-size: 11px; line-height: 1; padding: 4px 7px;
+border-radius: 999px; border: 2px solid var(--ink); background: #FCF9F3; color: var(--ink);
+box-shadow: 2px 2px 0 rgba(24, 22, 20, 0.85);
+transition: transform 0.12s ease, background-color 0.15s ease, color 0.15s ease;
+}
+.table-label-pin:hover {
+transform: translate(-50%, -115%) scale(1.08); z-index: 30;
+}
+.table-label-pin.is-selected { background: var(--orange); color: #FFFFFF;
+transform: translate(-50%, -120%) scale(1.12); z-index: 40;
+}
+.table-label-pin.is-reserved {
+background: var(--red-sign); color: #FCF9F3;
+opacity: 0.92;
+}
+.table-label-pin.is-imperial { background: var(--yellow-sign); color: var(--ink);
+font-size: 12px; padding: 6px 11px; z-index: 45;
+}
+
+/* Cajón del carrito */ #cart-drawer {
+transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Scrollbar discreta */
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+</style>
+</head>
+
+<body class="bg-baffo-cream text-baffo-ink antialiased">
+
+<!--
+=====================================================================
+-->
+<!-- 1. CABECERA FIJA (Wordmark BAFFO + Enlaces + Reservar 3D + Carrito)  -->
+<!--
+=====================================================================
+-->
+<header class="sticky top-0 z-50 bg-baffo-cream/95 backdrop-blur-md border-b-2 border-baffo-ink">
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-3">
+
+<!-- LOGO 1: Wordmark en bloque "BAFFO" (#FF8200 con sombra 3D #59CBE8) -->
+<a href="#inicio" class="shrink-0 flex items-center" aria-label="Baffo Pizza Club Inicio">
+<span data-asset-slot="logoWordmark" class="inline-flex items-center">
+<svg class="h-9 sm:h-11 w-auto" viewBox="0 0 264 68" fill="none" xmlns="http:// www.w3.org/2000/svg" role="img" aria-label="Logotipo BAFFO">
+<!-- Sombra sólida desplazada (+4px, +4px) en PANTONE 305 C (#59CBE8) -->
+<g transform="translate(5, 5)" fill="#59CBE8">
+<!-- B -->
+<path fill-rule="evenodd" clip-rule="evenodd" d="M4 4H36C45 4 50 9 50 17C50 23
+46 27.5 40 29C47 30.5 51 35 51 43C51 52 45 57 35 57H4V4ZM19 16V24H31V16H19ZM19
+35V45H33V35H19Z"/>
+<!-- A -->
+<path fill-rule="evenodd" clip-rule="evenodd" d="M57 4H103V57H88V40H72V57H57V4ZM72 16V28H88V16H72Z"/>
+<!-- F -->
+<path d="M110 4H154V18H125V26H148V39H125V57H110V4Z"/>
+<!-- F -->
+<path d="M161 4H205V18H176V26H199V39H176V57H161V4Z"/>
+<!-- O -->
+<path fill-rule="evenodd" clip-rule="evenodd" d="M212 4H255V57H212V4ZM228 17V44H239V17H228Z"/>
+</g>
+<!-- Cara frontal en PANTONE 151 C (#FF8200) -->
+<g fill="#FF8200">
+<path fill-rule="evenodd" clip-rule="evenodd" d="M4 4H36C45 4 50 9 50 17C50 23
+46 27.5 40 29C47 30.5 51 35 51 43C51 52 45 57 35 57H4V4ZM19 16V24H31V16H19ZM19
+35V45H33V35H19Z"/>
+<path fill-rule="evenodd" clip-rule="evenodd" d="M57 4H103V57H88V40H72V57H57V4ZM72 16V28H88V16H72Z"/>
+<path d="M110 4H154V18H125V26H148V39H125V57H110V4Z"/>
+<path d="M161 4H205V18H176V26H199V39H176V57H161V4Z"/>
+<path fill-rule="evenodd" clip-rule="evenodd" d="M212 4H255V57H212V4ZM228 17V44H239V17H228Z"/>
+</g>
+</svg>
+</span>
+</a>
+
+<!-- Navegación escritorio -->
+<nav class="hidden lg:flex items-center gap-6 font-grotesk font-bold text-sm uppercase tracking-wide">
+<a href="#carta" class="hover:text-baffo-orangeDeep transition-colors">Carta</a>
+<a href="#reservas" class="hover:text-baffo-orangeDeep transition-colors">Mapa 3D · Reservar</a>
+<a href="#eventos" class="hover:text-baffo-orangeDeep transition-colors">Eventos y Cumpleaños</a>
+<a href="#contacto" class="hover:text-baffo-orangeDeep transition-colors">Contacto</
+a>
+</nav>
+
+<!-- Botones derecha: Reservar 3D + Carrito Pick-Up -->
+<div class="flex items-center gap-2 sm:gap-3">
+<button type="button" onclick="scrollToReservas()"
+class="baffo-btn bg-baffo-orange hover:bg-baffo-orangeDeep text-white font-grotesk font-bold text-xs sm:text-sm px-3.5 sm:px-5 py-2.5 rounded-full whitespace-nowrap inline-flex items-center gap-1.5">
+<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+<path d="M12 2L2 7l10 5 10-5-10-5z"/>
+<path d="M2 17l10 5 10-5"/>
+<path d="M2 12l10 5 10-5"/>
+</svg>
+<span>Reservar 3D</span>
+</button>
+
+<button id="open-cart-btn" type="button"
+class="baffo-btn bg-baffo-creamLight hover:bg-baffo-cheese text-baffo-ink font-grotesk font-bold text-xs sm:text-sm px-3 sm:px-4 py-2.5 rounded-full inline-flex items-center gap-2 whitespace-nowrap"
+aria-label="Abrir Carrito Pick-Up">
+<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+<path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/>
+<path d="M3 6h18"/>
+<path d="M16 10a4 4 0 0 1-8 0"/>
+</svg>
+<span class="hidden sm:inline">Pick-Up</span>
+<span id="cart-count-badge" class="font-mono text-[11px] font-extrabold bg-baffo-cyan text-baffo-ink border border-baffo-ink rounded-full min-w-[20px] h-5 px-1 inline-flex items-center justify-center">0</span>
+</button>
+</div>
+</div>
+
+<!-- Navegación rápida móvil -->
+<div class="lg:hidden border-t border-baffo-ink/15 bg-baffo-cream overflow-x-auto no-scrollbar">
+<div class="flex items-center justify-between gap-4 px-4 py-2 font-grotesk font-bold text-xs uppercase tracking-wide whitespace-nowrap">
+<a href="#carta" class="hover:text-baffo-orangeDeep">Carta</a>
+<a href="#reservas" class="hover:text-baffo-orangeDeep">Mapa 3D</a>
+<a href="#eventos" class="hover:text-baffo-orangeDeep">Eventos &amp; Cumples</a>
+<a href="#contacto" class="hover:text-baffo-orangeDeep">Contacto</a>
+</div>
+</div>
+</header>
+
+<!--
+=====================================================================
+-->
+<!-- 2. HERO PRINCIPAL (Identidad Ciudad 10 + Emblema Ovalado Animado)	-->
+<!--
+=====================================================================
+-->
+<section id="inicio" class="pt-8 pb-12 sm:pt-12 sm:pb-16">
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
+<!-- Columna izquierda: Titular editorial + CTAs directos -->
+<div class="lg:col-span-7 space-y-6">
+<div class="inline-flex items-center gap-2 bg-baffo-creamLight border-2 border-baffo-ink rounded-full px-4 py-1.5 shadow-[2px_2px_0_#181614]">
+<span class="w-2.5 h-2.5 rounded-full bg-baffo-orange border border-baffo-ink"></
+span>
+<span class="font-mono text-xs font-bold uppercase tracking-wider">Ciudad 10 ·
+Alcalá de Henares</span>
+</div>
+
+<h1 class="font-display text-4xl sm:text-6xl leading-[1.02] tracking-tight text-baffo-ink"> Masa de <span class="text-baffo-orange">72 horas</span>.<br />
+Pala Romana, Birra Fría &amp; Bigote.
+</h1>
+
+<p class="text-base sm:text-lg text-baffo-muted max-w-xl leading-relaxed"> Pizzería artesanal de fermentación lenta en <strong class="text-baffo-ink">C/
+Brigadas Internacionales 1</strong>.
+Elige tus pizzas, sándwiches en bollo horneado y dips caseros para recoger, o abre nuestro
+<strong class="text-baffo-ink">Mapa 3D en vivo</strong> para reservar mesa, cumpleaños o el reservado privado.
+</p>
+
+<!-- Botones de acción principales -->
+<div class="flex flex-wrap items-center gap-3 pt-1">
+<a href="#carta"
+class="baffo-btn bg-baffo-orange hover:bg-baffo-orangeDeep text-white font-grotesk font-bold text-sm sm:text-base px-6 py-3.5 rounded-2xl inline-flex items-center gap-2">
+Ver la Carta
+<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+</a>
+
+<button type="button" onclick="scrollToReservas()"
+class="baffo-btn bg-baffo-cyan hover:bg-baffo-sky text-baffo-ink font-grotesk font-bold text-sm sm:text-base px-6 py-3.5 rounded-2xl inline-flex items-center gap-2">
+<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+Abrir mapa 3D de mesas
+</button>
+
+<a href="tel:+34919528497"
+class="baffo-btn bg-baffo-creamLight hover:bg-baffo-cheese text-baffo-ink font-mono font-bold text-xs sm:text-sm px-5 py-3.5 rounded-2xl inline-flex items-center gap-2">
+<svg class="w-4 h-4 text-baffo-orangeDeep" viewBox="0 0 24 24" fill="none"
+stroke="currentColor" stroke-width="2.5"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79
+19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2
+2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6
+6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
++34 919 528 497
+</a>
+</div>
+
+<!-- Datos rápidos -->
+<div class="pt-2 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-baffo-muted font-medium">
+<span>C/ Brigadas Internacionales 1, esq. C/ 8 de Marzo 2</span>
+<a href="https://instagram.com/baffopizzaclub" target="_blank" rel="noopener noreferrer"
+class="font-bold text-baffo-ink hover:text-baffo-orangeDeep underline decoration-baffo-cyan decoration-2 underline-offset-4">
+@baffopizzaclub
+</a>
+</div>
+</div>
+
+<!-- Columna derecha: LOGO 2 (Emblema ovalado animado de mano lanzando masa-bigote) -->
+<div class="lg:col-span-5 flex flex-col items-center justify-center relative">
+<span data-asset-slot="logoMano" class="inline-flex justify-center w-full">
+<svg class="w-64 sm:w-80 h-auto drop-shadow-sm" viewBox="0 0 220 260" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Emblema Baffo mano naranja lanzando masa con forma de bigote">
+<defs>
+<clipPath id="oval-clip">
+<ellipse cx="110" cy="130" rx="88" ry="118"/>
+</clipPath>
+</defs>
+
+<!-- Fondo óvalo celeste suave (#8ECBE5) -->
+<ellipse cx="110" cy="130" rx="88" ry="118" fill="#8ECBE5"/>
+
+<g clip-path="url(#oval-clip)">
+<!-- Masa de pizza en forma de bigote (animada subiendo y bajando) -->
+<g class="anim-dough">
+<!-- Trazos blancos de movimiento -->
+<g class="anim-motion" stroke="#FCF9F3" stroke-width="2.5" stroke-linecap="round">
+<path d="M-74 -6 C-76 6 -72 16 -64 22"/>
+<path d="M-66 -12 C-69 -1 -66 7 -59 13"/>
+<path d="M74 -4 C76 8 70 18 62 24"/>
+<path d="M66 -10 C68 0 64 9 57 14"/>
+<path d="M-18 22 C-4 28 12 28 24 22" opacity="0.7"/>
+</g>
+
+<!-- Silueta orgánica de la masa-bigote color crema (#F6ECE0) -->
+<path d="M-66 -6
+C-70 -24 -52 -32 -40 -22
+C-28 -10 -14 -8 0 -10
+C16 -12 30 -4 42 -12
+C52 -19 64 -16 66 -2
+C68 12 56 26 38 28
+C22 30 10 22 -2 22
+C-16 22 -30 30 -46 22
+C-60 15 -64 4 -66 -6 Z"
+fill="#F6ECE0"/>
+<!-- Sombras sutiles cálidas de pliegues en la masa -->
+<path d="M-42 12 C-26 20 -10 18 4 14" stroke="#C8A98E" stroke-width="1.8" stroke-linecap="round" opacity="0.55"/>
+<path d="M24 18 C38 18 48 12 54 2" stroke="#C8A98E" stroke-width="1.8" stroke-linecap="round" opacity="0.55"/>
+</g>
+
+<!-- Brazo y mano estilizada naranja terracota (#EA6214) con líneas azul petróleo (#1B4D5C) -->
+<g class="anim-hand">
+<!-- Antebrazo saliendo de abajo izquierda -->
+<path d="M60 256 L84 180 L98 184 L86 256 Z" fill="#EA6214"/>
+<!-- Sombra interior muñeca -->
+<path d="M84 180 L92 168 L100 176 L94 188 Z" fill="#1B4D5C"/>
+
+<!-- Palma y dedos lanzando -->
+<path d="M82 174
+C72 164 68 148 64 134
+C62 128 68 124 72 130
+L78 142
+L74 122
+C73 116 80 114 82 121
+L86 138
+L85 119
+C85 113 92 112 93 119
+L96 138
+L98 125
+C99 119 106 120 106 126
+L104 148
+C112 146 118 140 120 132
+C122 126 128 128 126 136
+C122 152 112 168 98 178 Z"
+fill="#EA6214"/>
+<!-- Líneas de sombreado editorial en la mano (#1B4D5C) -->
+<path d="M74 132 L80 148" stroke="#1B4D5C" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M84 130 L88 145" stroke="#1B4D5C" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M92 132 L94 146" stroke="#1B4D5C" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M88 158 C94 156 102 154 108 148" stroke="#1B4D5C" stroke-width="2" stroke-linecap="round"/>
+<path d="M84 166 C90 165 96 162 100 158" stroke="#1B4D5C" stroke-width="1.5" stroke-linecap="round"/>
+</g>
+</g>
+</svg>
+</span>
+</div>
+
+</div>
+</div>
+</section>
+
+<!--
+=====================================================================
+-->
+<!-- 3. CARTEL LUMINOSO RETRO OFICIAL (Reproducción fiel en CSS + SVG)	-->
+<!--
+=====================================================================
+-->
+<section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12 sm:pb-16">
+<div data-asset-slot="cartelBaffo" class="w-full">
+<div class="retro-sign rounded-2xl p-2 sm:p-3">
+<div class="retro-sign-inner rounded-xl px-4 sm:px-10 py-6 sm:py-9 flex flex-col justify-between gap-5">
+
+<!-- Esquinas curvas amarillas con bigote rojo (4 esquinas) -->
+<div class="absolute top-0 left-0 w-10 h-10 sm:w-14 sm:h-14 pointer-events-none">
+<svg viewBox="0 0 60 60" class="w-full h-full">
+<path d="M0 0 H52 C52 28 28 52 0 52 Z" fill="#FBC118"/>
+<path d="M11 26 C15 16 23 19 26 24 C29 19 37 16 41 26 C35 23 30 27 26 30 C22
+27 17 23 11 26 Z" fill="#B81E1E" transform="rotate(-45 26 24)"/>
+</svg>
+</div>
+<div class="absolute top-0 right-0 w-10 h-10 sm:w-14 sm:h-14 pointer-events-none scale-x-[-1]">
+<svg viewBox="0 0 60 60" class="w-full h-full">
+<path d="M0 0 H52 C52 28 28 52 0 52 Z" fill="#FBC118"/>
+<path d="M11 26 C15 16 23 19 26 24 C29 19 37 16 41 26 C35 23 30 27 26 30 C22
+27 17 23 11 26 Z" fill="#B81E1E" transform="rotate(-45 26 24)"/>
+</svg>
+</div>
+<div class="absolute bottom-0 left-0 w-10 h-10 sm:w-14 sm:h-14 pointer-events-none scale-y-[-1]">
+<svg viewBox="0 0 60 60" class="w-full h-full">
+<path d="M0 0 H52 C52 28 28 52 0 52 Z" fill="#FBC118"/>
+<path d="M11 26 C15 16 23 19 26 24 C29 19 37 16 41 26 C35 23 30 27 26 30 C22
+27 17 23 11 26 Z" fill="#B81E1E" transform="rotate(-45 26 24)"/>
+</svg>
+</div>
+<div class="absolute bottom-0 right-0 w-10 h-10 sm:w-14 sm:h-14 pointer-events-none scale-[-1]">
+<svg viewBox="0 0 60 60" class="w-full h-full">
+<path d="M0 0 H52 C52 28 28 52 0 52 Z" fill="#FBC118"/>
+<path d="M11 26 C15 16 23 19 26 24 C29 19 37 16 41 26 C35 23 30 27 26 30 C22
+27 17 23 11 26 Z" fill="#B81E1E" transform="rotate(-45 26 24)"/>
+</svg>
+</div>
+
+<!-- Línea superior literal -->
+<div class="text-center font-grotesk font-bold text-[#FCF9F3] text-[10px] sm:text-xs md:text-sm tracking-[0.14em] uppercase px-6 relative z-10">
+PIZZA CLÁSICA • SCROCCHIARELLA • MILANESAS • BIRRA FRÍA • BUENOS TIEMPOS •
+</div>
+
+<!-- Fila central: Óvalo izquierdo | Baffo Script gigante | Óvalo derecho -->
+<div class="flex flex-col md:flex-row items-center justify-between gap-6 md:gap-4 px-2 sm:px-6 relative z-10">
+
+<!-- Óvalo izquierdo -->
+<div class="border-2 border-baffo-yellowSign rounded-[50%] px-6 py-3 text-center shrink-0 flex flex-col items-center justify-center min-w-[140px]">
+<span class="font-grotesk font-bold text-[#FCF9F3] text-xs sm:text-sm leading-tight uppercase tracking-wider">Pizza<br />en Pala</span>
+<svg class="w-8 h-3 mt-1" viewBox="0 0 60 22" fill="#FBC118" aria-hidden="true">
+<path d="M2 14 C8 2 22 4 30 12 C38 4 52 2 58 14 C50 11 40 16 30 19 C20 16 10
+11 2 14 Z"/>
+</svg>
+</div>
+
+<!-- Centro: Baffo Script retro con cola subrayada -->
+<div class="flex flex-col items-center justify-center my-1">
+<div class="retro-script-text text-6xl sm:text-8xl md:text-[106px] tracking-wide select-none px-4">
+Baffo
+</div>
+<svg class="w-56 sm:w-80 md:w-[410px] h-6 -mt-3 sm:-mt-5" viewBox="0 0 420 28" fill="none" aria-hidden="true">
+<path d="M12 20 C120 12 260 12 372 12 C398 12 412 4 414 2"
+stroke="#D83823" stroke-width="9" stroke-linecap="round"/>
+<path d="M12 17 C120 9 260 9 372 9 C398 9 412 1 414 0" stroke="#FBC118"
+stroke-width="9" stroke-linecap="round"/>
+</svg>
+</div>
+
+<!-- Óvalo derecho -->
+<div class="border-2 border-baffo-yellowSign rounded-[50%] px-6 py-3 text-center shrink-0 flex flex-col items-center justify-center min-w-[140px]">
+<span class="font-grotesk font-bold text-[#FCF9F3] text-xs sm:text-sm leading-tight uppercase tracking-wider">Pizza Club</span>
+<span class="font-mono font-bold text-[#FCF9F3]/90 text-[10px] sm:text-xs tracking-widest mt-0.5">EST. 2024</span>
+</div>
+</div>
+
+<!-- Línea inferior literal -->
+<div class="text-center font-grotesk font-bold text-[#FCF9F3] text-[10px] sm:text-xs md:text-sm tracking-[0.14em] uppercase px-6 relative z-10">
+HORNO DE PIEDRA • POSTRES CASEROS • EMPANADAS • TAKE AWAY • CAFÉ DE ESPECIALIDAD •
+</div>
+
+</div>
+</div>
+</div>
+</section>
+
+<!--
+=====================================================================
+-->
+<!-- 4. CARTA EXCLUSIVA DE 4 SECCIONES (SIN "MITAD Y MITAD")	-->
+<!--
+=====================================================================
+-->
+<section id="carta" class="scroll-mt-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 space-y-8">
+
+<!-- Cabecera de Carta + LOGO 3 (Pegatina porción de pizza derretida) -->
+<div class="flex flex-col md:flex-row md:items-end justify-between gap-6 border-b-4 border-baffo-ink pb-5">
+<div class="space-y-2">
+<span class="font-mono text-xs font-bold uppercase tracking-widest text-baffo-orangeDeep">Fermentación 72h · Sin mitad y mitad</span>
+<h2 class="font-display text-3xl sm:text-5xl text-baffo-ink leading-none">Nuestra Carta</h2>
+<p class="text-sm sm:text-base text-baffo-muted max-w-xl">
+Pide directamente para recoger (<strong class="text-baffo-ink">Pick-Up</strong>) en Ciudad 10.
+<span class="inline-block bg-baffo-cyan/40 border border-baffo-ink text-[11px] font-bold px-1.5 py-0.5 rounded mx-1">v</span> Vegetariana · Precios con IVA incluido.
+</p>
+</div>
+
+
+
+-->
+
+<!-- LOGO 3: Pegatina de porción de pizza con queso amarillo fundido formando BAFFO
+
+<div class="shrink-0 flex items-center gap-3 self-start md:self-auto">
+<span data-asset-slot="logoPorcion" class="inline-flex">
+<div class="bg-baffo-ink px-4 py-2 rounded-2xl border-2 border-baffo-ink shadow-
+
+[4px_4px_0_#59CBE8] -rotate-2">
+<svg class="w-36 sm:w-44 h-auto" viewBox="0 0 220 112" fill="none" xmlns="http:// www.w3.org/2000/svg" role="img" aria-label="Pegatina porción de pizza Baffo">
+<!-- Contorno grueso de pegatina crema/blanca (#FFFDF7) -->
+<path d="M16 74 L94 16 L122 24 L204 82 C192 98 164 100 156 82 L132 82 C122
+96 104 94 98 80 L76 92 C60 98 48 86 52 74 L16 74 Z"
+fill="#FFFDF7" stroke="#FFFDF7" stroke-width="10" stroke-linejoin="round"/>
+<!-- Borde crujiente dorado -->
+<path d="M22 68 L94 18 L114 28 L42 78 Z" fill="#E8BE6E" stroke="#181614"
+stroke-width="3.5" stroke-linejoin="round"/>
+<!-- Base de salsa de tomate (#D83823) asomando entre letras -->
+<path d="M44 74 L112 28 L194 74 L148 76 L62 78 Z" fill="#D83823"
+stroke="#181614" stroke-width="3" stroke-linejoin="round"/>
+<!-- Queso amarillo fundido (#F2E489) goteando y formando BAFFO -->
+<path d="M46 66
+C52 38 78 30 98 34
+C124 38 148 48 188 64
+C200 72 198 92 186 92
+C176 92 174 78 166 74
+C158 70 154 84 144 82
+C136 80 138 68 128 68
+C118 68 118 86 106 86
+C94 86 96 72 86 72
+C74 72 74 92 60 90
+C48 88 42 78 46 66 Z"
+fill="#F2E489" stroke="#181614" stroke-width="3.5" stroke-linejoin="round"/>
+<!-- Huecos internos en rojo tomate (#D83823) -->
+<ellipse cx="74" cy="52" rx="6" ry="3.5" transform="rotate(-18 74 52)" fill="#D83823" stroke="#181614" stroke-width="2"/>
+<ellipse cx="102" cy="54" rx="5.5" ry="3.5" transform="rotate(-15 102 54)" fill="#D83823" stroke="#181614" stroke-width="2"/>
+<ellipse cx="134" cy="60" rx="5" ry="2.8" transform="rotate(-12 134 60)" fill="#D83823" stroke="#181614" stroke-width="1.8"/>
+<ellipse cx="174" cy="70" rx="4" ry="2.5" transform="rotate(-10 174 70)" fill="#D83823" stroke="#181614" stroke-width="1.8"/>
+<!-- Tipografía sutil de apoyo Baffo -->
+<text x="116" y="65" text-anchor="middle" fill="#181614" font-family="Archivo Black, sans-serif" font-size="14" letter-spacing="1.5" opacity="0.22">BAFFO</text>
+</svg>
+</div>
+</span>
+</div>
+</div>
+
+<!-- Pestañas de las 4 secciones + filtro de dieta -->
+<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+<div id="menu-tabs" class="flex flex-wrap items-center gap-2">
+<button type="button" data-tab="pizzas" class="menu-tab baffo-btn bg-baffo-orange text-white font-grotesk font-bold text-xs sm:text-sm px-4 py-2.5 rounded-full">1. Pizzas</ button>
+<button type="button" data-tab="sandwiches" class="menu-tab baffo-btn bg-baffo-creamLight text-baffo-ink font-grotesk font-bold text-xs sm:text-sm px-4 py-2.5 rounded-full">2. Sándwiches</button>
+<button type="button" data-tab="entrantes" class="menu-tab baffo-btn bg-baffo-creamLight text-baffo-ink font-grotesk font-bold text-xs sm:text-sm px-4 py-2.5 rounded-full">3. Entrantes &amp; Dips</button>
+<button type="button" data-tab="bebidas" class="menu-tab baffo-btn bg-baffo-creamLight text-baffo-ink font-grotesk font-bold text-xs sm:text-sm px-4 py-2.5 rounded-full">4. Bebidas</button>
+</div>
+
+<!-- Filtro de dieta -->
+<div class="flex items-center gap-2">
+<span class="font-mono text-[11px] font-bold uppercase text-baffo-muted">Filtro:</ span>
+<button type="button" id="filter-all" class="diet-btn bg-baffo-ink text-baffo-cream font-mono text-xs font-bold px-3 py-1.5 rounded-lg border-2 border-baffo-ink">Todas</button>
+<button type="button" id="filter-veg" class="diet-btn bg-baffo-creamLight text-baffo-ink font-mono text-xs font-bold px-3 py-1.5 rounded-lg border-2 border-baffo-ink">Vegetarianas (v)</button>
+</div>
+</div>
+
+<!-- Contenedor dinámico de la sección activa -->
+<div id="menu-content" class="space-y-8"></div>
+
+<!-- Nota de alérgenos obligatoria -->
+<div class="bg-baffo-creamLight border-2 border-dashed border-baffo-ink/35 rounded-2xl px-5 py-3.5 text-xs sm:text-sm text-baffo-muted flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+<span><strong class="text-baffo-ink">Aviso de alérgenos:</strong> Nuestras masas contienen gluten (trigo). Si tienes cualquier alergia o intolerancia, indícalo en las notas de tu pedido o pregunta al equipo en sala.</span>
+<span class="font-mono text-[11px] font-bold text-baffo-ink shrink-0">Baffo · Ciudad 10</ span>
+</div>
+</section>
+
+<!--
+=====================================================================
+-->
+<!-- 5. ESTUDIO INTERACTIVO: MAPA 3D DE MESAS & RESERVAS	-->
+<!--	(Embebido directamente en index.html para cero enlaces rotos)	-->
+<!--	Nota para desarrollador: si separas esto a /reservas en producción,-->
+<!--	puedes apuntar los botones del menú directamente a esa ruta.	-->
+<!--
+=====================================================================
+-->
+<section id="reservas" class="scroll-mt-24 py-12 sm:py-16 border-y-2 border-baffo-ink bg-[#EFE6D5]">
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+
+<!-- Cabecera del estudio 3D -->
+<div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+<div class="space-y-2">
+<div class="inline-flex items-center gap-2 bg-baffo-cyan border-2 border-baffo-ink rounded-full px-3 py-1 font-mono text-[11px] font-extrabold uppercase">
+Live Studio · Plano Ciudad 10
+</div>
+<h2 class="font-display text-3xl sm:text-5xl text-baffo-ink leading-none"> Mapa 3D · Reserva tu Mesa
+</h2>
+<p class="text-sm sm:text-base text-baffo-muted max-w-2xl">
+Gira y haz zoom con el ratón o con los dedos. Pulsa cualquier mesa o etiqueta flotante para reservar comida, cena,
+<strong class="text-baffo-ink">cumpleaños</strong>, <strong class="text-baffo-ink">eventos privados</strong> o <strong class="text-baffo-ink">catas del club</strong>.
+</p>
+</div>
+
+<!-- Controles superiores: Grupo 8+ | Día/Noche | 3D/2D | Pantalla completa -->
+<div class="flex flex-wrap items-center gap-2">
+<button type="button" id="btn-group8"
+class="baffo-btn bg-baffo-yellowSign hover:bg-baffo-orange hover:text-white text-baffo-ink font-grotesk font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl inline-flex items-center gap-1.5">
+<span>★</span> Grupo 8+ · Reservar Reservado
+</button>
+<button type="button" id="btn-lighting"
+class="baffo-btn bg-baffo-creamLight text-baffo-ink font-mono font-bold text-xs px-3.5 py-2.5 rounded-xl">
+☀ Día cálido
+</button>
+
+<button type="button" id="btn-view-mode"
+class="baffo-btn bg-baffo-creamLight text-baffo-ink font-mono font-bold text-xs px-3.5 py-2.5 rounded-xl">
+Vista: 3D
+</button>
+
+<button type="button" id="btn-fullscreen"
+class="baffo-btn bg-baffo-ink text-baffo-cream font-mono font-bold text-xs px-3.5 py-2.5 rounded-xl">
+o Ampliar
+</button>
+</div>
+</div>
+
+<!-- Leyenda rápida de estados -->
+<div class="flex flex-wrap items-center gap-4 text-xs font-mono font-bold">
+<span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-baffo-creamLight border-2 border-baffo-ink"></span> Disponible</span>
+<span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-baffo-orange border-2 border-baffo-ink"></span> Seleccionada</span>
+<span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-baffo-redSign border-2 border-baffo-ink"></span> Reservada (Demo)</span>
+<span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-baffo-yellowSign border-2 border-baffo-ink"></span> Imperial 8–22 pax</span>
+<button type="button" id="btn-reset-cam" class="ml-auto underline hover:text-baffo-orangeDeep">Centrar cámara</button>
+</div>
+
+<!-- Grid principal: Lienzo 3D / Plano 2D + Panel de Reserva -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+<!-- LIENZO 3D (con fallback interactivo 2D SVG automático) -->
+<div class="lg:col-span-8">
+<div id="map3d-viewport" class="border-2 border-baffo-ink shadow-[6px_6px_0_#181614]">
+<!-- Canvas Three.js -->
+<canvas id="baffo-3d-canvas" class="w-full h-full block"></canvas>
+
+<!-- Capa de etiquetas flotantes proyectadas en 3D -->
+<div id="labels-layer" class="absolute inset-0 pointer-events-none overflow-hidden"></div>
+<!-- Fallback / Vista alternativa 2D SVG Arquitectónica -->
+<div id="map2d-container" class="hidden absolute inset-0 bg-[#E8DFCE] flex items-center justify-center p-2 sm:p-4">
+<svg id="map2d-svg" viewBox="0 0 900 560" class="w-full h-full max-w-full max-h-full select-none"></svg>
+</div>
+
+<!-- Botón flotante cerrar pantalla completa (visible solo ampliado) -->
+<button type="button" id="btn-exit-fullscreen"
+class="hidden absolute top-4 right-4 z-50 baffo-btn bg-baffo-ink text-white font-mono font-bold text-xs px-4 py-2 rounded-xl">
+✕ Cerrar vista ampliada
+</button>
+
+<!-- Pista de interacción móvil/desktop -->
+<div class="absolute bottom-3 left-3 z-20 bg-baffo-ink/80 text-baffo-cream font-mono text-[10px] sm:text-[11px] px-3 py-1.5 rounded-full backdrop-blur-sm pointer-events-none">
+Arrastra para girar · Rueda / 2 dedos zoom · Pulsa mesa
+</div>
+</div>
+</div>
+
+<!-- PANEL LATERAL: Formulario de Reserva / Eventos & Pestaña "Mis Reservas" -->
+<div class="lg:col-span-4 baffo-card rounded-3xl p-5 sm:p-6 space-y-5">
+
+<!-- Selector: Nueva reserva vs Mis reservas -->
+<div class="grid grid-cols-2 gap-2 p-1 bg-baffo-cream border-2 border-baffo-ink rounded-2xl">
+<button type="button" id="tab-res-form" class="font-grotesk font-bold text-xs py-2 rounded-xl bg-baffo-ink text-white transition-colors">
+Nueva reserva
+</button>
+<button type="button" id="tab-res-list" class="font-grotesk font-bold text-xs py-2 rounded-xl text-baffo-ink hover:bg-baffo-cheese transition-colors">
+Mis reservas (<span id="saved-res-count">0</span>)
+</button>
+</div>
+
+<!-- FORMULARIO DE RESERVA -->
+<form id="reservation-form" class="space-y-4">
+<!-- Mesa seleccionada -->
+<div class="bg-baffo-cream border-2 border-baffo-ink rounded-2xl p-3.5 flex items-center justify-between gap-2">
+<div>
+<div class="font-mono text-[10px] font-bold uppercase text-baffo-muted">Mesa / Zona seleccionada</div>
+<div id="selected-table-title" class="font-display text-lg text-baffo-ink">Mesa 5 · Salón</div>
+<div id="selected-table-cap" class="font-mono text-xs text-baffo-orangeDeep font-bold">Capacidad: 4 pax</div>
+</div>
+<span id="selected-table-badge" class="font-mono text-xs font-extrabold bg-baffo-orange text-white border-2 border-baffo-ink px-2.5 py-1 rounded-lg">M5</span>
+</div>
+
+<!-- Control deslizante dinámico SOLO visible en modo Grupo 8+ Reservado -->
+<div id="imperial-slider-box" class="hidden bg-baffo-yellowSign/40 border-2 border-baffo-ink rounded-2xl p-3.5 space-y-2">
+<div class="flex items-center justify-between">
+<label for="imperial-guests" class="font-grotesk font-bold text-xs uppercase">Mesa Imperial (Reservado)</label>
+<span id="imperial-guests-label" class="font-mono font-extrabold text-sm bg-baffo-ink text-baffo-yellowSign px-2 py-0.5 rounded">12 pax</span>
+</div>
+<input id="imperial-guests" type="range" min="8" max="22" value="12" class="w-full accent-[#FF8200] cursor-pointer" />
+<div class="flex justify-between font-mono text-[10px] text-baffo-ink/70">
+<span>8 personas</span>
+<span>22 personas máx.</span>
+</div>
+</div>
+
+<!-- Tipo de reserva -->
+<div class="space-y-1.5">
+<label class="font-mono text-[11px] font-bold uppercase text-baffo-muted block">Tipo de reserva</label>
+<div id="res-type-pills" class="grid grid-cols-2 gap-1.5">
+<button type="button" data-type="Mesa (Comida/Cena)" class="res-type-pill text-[11px] font-grotesk font-bold py-2 px-2 rounded-xl border-2 border-baffo-ink bg-baffo-orange text-white">Mesa</button>
+<button type="button" data-type="Cumpleaños" class="res-type-pill text-[11px] font-grotesk font-bold py-2 px-2 rounded-xl border-2 border-baffo-ink bg-baffo-creamLight text-baffo-ink">Cumpleaños</button>
+<button type="button" data-type="Evento / Grupo Privado" class="res-type-pill text-[11px] font-grotesk font-bold py-2 px-2 rounded-xl border-2 border-baffo-ink bg-baffo-creamLight text-baffo-ink">Evento Privado</button>
+<button type="button" data-type="Cata / Taller Club" class="res-type-pill text-[11px] font-grotesk font-bold py-2 px-2 rounded-xl border-2 border-baffo-ink bg-baffo-creamLight text-baffo-ink">Cata / Taller</button>
+</div>
+</div>
+
+<!-- Extras opcionales si es Cumpleaños -->
+<div id="birthday-extras" class="hidden bg-baffo-cyan/20 border-2 border-baffo-ink rounded-2xl p-3 space-y-2">
+<div class="font-mono text-[10px] font-extrabold uppercase">Extras de Cumpleaños (opcional)</div>
+<label class="flex items-center gap-2 text-xs font-medium cursor-pointer">
+<input type="checkbox" value="Tarta / velas" class="bday-extra accent-[#FF8200] w-4 h-4" />
+Tarta / velas en la mesa
+</label>
+<label class="flex items-center gap-2 text-xs font-medium cursor-pointer">
+<input type="checkbox" value="Decoración de mesa" class="bday-extra accent-[#FF8200] w-4 h-4" />
+Decoración de mesa
+</label>
+<label class="flex items-center gap-2 text-xs font-medium cursor-pointer">
+<input type="checkbox" value="Brindis inicial" class="bday-extra accent-[#FF8200] w-4 h-4" />
+Brindis inicial para el grupo
+</label>
+</div>
+
+<!-- Datos básicos -->
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+<label class="block text-xs font-bold"> Nombre *
+<input id="res-name" type="text" required placeholder="Tu nombre"
+class="mt-1 w-full bg-white border-2 border-baffo-ink rounded-xl px-3 py-2 text-sm font-normal focus:outline-none focus:ring-2 focus:ring-baffo-orange" />
+</label>
+<label class="block text-xs font-bold"> Teléfono *
+<input id="res-phone" type="tel" required placeholder="600 000 000" class="mt-1 w-full bg-white border-2 border-baffo-ink rounded-xl px-3 py-2
+text-sm font-normal focus:outline-none focus:ring-2 focus:ring-baffo-orange" />
+</label>
+</div>
+
+<div class="grid grid-cols-3 gap-2">
+<label class="block text-xs font-bold col-span-1"> Comensales
+<input id="res-guests" type="number" min="1" max="22" value="4" required class="mt-1 w-full bg-white border-2 border-baffo-ink rounded-xl px-2.5 py-2
+text-sm font-mono font-bold focus:outline-none focus:ring-2 focus:ring-baffo-orange" />
+</label>
+<label class="block text-xs font-bold col-span-1"> Fecha
+<input id="res-date" type="date" required
+class="mt-1 w-full bg-white border-2 border-baffo-ink rounded-xl px-2 py-2 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-baffo-orange" />
+</label>
+<label class="block text-xs font-bold col-span-1"> Hora
+<select id="res-time" class="mt-1 w-full bg-white border-2 border-baffo-ink rounded-xl px-2 py-2 text-xs font-mono font-bold focus:outline-none focus:ring-2 focus:ring-baffo-orange">
+<option value="13:30">13:30</option>
+<option value="14:30">14:30</option>
+<option value="20:00">20:00</option>
+<option value="21:00" selected>21:00</option>
+<option value="22:00">22:00</option>
+</select>
+</label>
+</div>
+
+<label class="block text-xs font-bold">
+Observaciones (alergias, sin gluten, trona, cumpleaños...)
+<textarea id="res-notes" rows="2" placeholder="Ej.: Necesitamos 1 trona y somos 1 persona celíaca..."
+class="mt-1 w-full bg-white border-2 border-baffo-ink rounded-xl p-2.5 text-xs font-normal focus:outline-none focus:ring-2 focus:ring-baffo-orange"></textarea>
+</label>
+
+<!-- Botones de acción de reserva -->
+<div class="space-y-2 pt-1">
+<button type="submit"
+class="baffo-btn w-full bg-baffo-orange hover:bg-baffo-orangeDeep text-white font-grotesk font-bold text-sm py-3 rounded-xl">
+Guardar en Mis Reservas (Demo)
+</button>
+
+<div class="grid grid-cols-2 gap-2">
+<button type="button" id="btn-res-whatsapp"
+class="baffo-btn bg-[#25D366] text-baffo-ink font-grotesk font-bold text-xs py-2.5 rounded-xl">
+Confirmar WhatsApp
+</button>
+<button type="button" id="btn-res-copy"
+class="baffo-btn bg-baffo-cheese text-baffo-ink font-grotesk font-bold text-xs py-2.5 rounded-xl">
+Copiar resumen
+</button>
+</div>
+</div>
+
+<p class="text-[11px] text-baffo-muted leading-snug text-center pt-1">
+Modo demo: las reservas se guardan en tu navegador y se envían por WhatsApp hasta conectar la base de datos central.
+</p>
+</form>
+
+<!-- LISTA DE "MIS RESERVAS" -->
+<div id="reservations-list-panel" class="hidden space-y-3 max-h-[460px] overflow-y-auto pr-1">
+<!-- Rellenado dinámicamente desde localStorage -->
+</div>
+
+</div>
+</div>
+</div>
+</section>
+
+<!--
+=====================================================================
+-->
+<!-- 6. SECCIÓN CUMPLEAÑOS, EVENTOS & CLUB	-->
+<!--
+=====================================================================
+-->
+<section id="eventos" class="scroll-mt-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20 space-y-10">
+<div class="text-center max-w-2xl mx-auto space-y-3">
+<span class="font-mono text-xs font-bold uppercase tracking-widest text-baffo-orangeDeep">El Club en Ciudad 10</span>
+<h2 class="font-display text-3xl sm:text-5xl text-baffo-ink">Cumpleaños, Eventos &amp; Club</h2>
+<p class="text-sm sm:text-base text-baffo-muted">
+Prepara tu celebración o encuentro sin complicaciones. Pulsa cualquiera de las tarjetas y el Mapa 3D se abrirá con tu mesa y formato listos.
+</p>
+</div>
+
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+<!-- Tarjeta 1: Cumpleaños -->
+<article class="baffo-card rounded-3xl p-6 flex flex-col justify-between gap-6">
+<div class="space-y-3">
+<div class="w-12 h-12 rounded-2xl bg-baffo-yellowSign border-2 border-baffo-ink flex items-center justify-center font-display text-xl shadow-[2px_2px_0_#181614]">01</div>
+<h3 class="font-display text-2xl">Cumpleaños en Baffo</h3>
+<p class="text-sm text-baffo-muted leading-relaxed">
+Organiza tu cumpleaños con tarta y velas, decoración de mesa, brindis inicial y selección de pizzas recién salidas del horno.
+</p>
+</div>
+<button type="button" onclick="openEventPreset('Cumpleaños', false)"
+class="baffo-btn w-full bg-baffo-orange hover:bg-baffo-orangeDeep text-white font-grotesk font-bold text-sm py-3 rounded-xl">
+Reservar Cumpleaños en 3D →
+</button>
+</article>
+
+<!-- Tarjeta 2: Reservado Imperial 8-22 pax -->
+<article class="baffo-card rounded-3xl p-6 flex flex-col justify-between gap-6 bg-baffo-yellowSign/25">
+<div class="space-y-3">
+<div class="w-12 h-12 rounded-2xl bg-baffo-orange text-white border-2 border-baffo-ink flex items-center justify-center font-display text-xl shadow-[2px_2px_0_#181614]">02</ div>
+<h3 class="font-display text-2xl">Reservado Imperial 8–22</h3>
+<p class="text-sm text-baffo-muted leading-relaxed">
+Cenas de empresa, despedidas o reuniones grandes. Unimos las mesas 1–4 en una gran mesa imperial de roble dentro del Reservado.
+</p>
+</div>
+<button type="button" onclick="openEventPreset('Evento / Grupo Privado', true)" class="baffo-btn w-full bg-baffo-ink hover:bg-baffo-orangeDeep text-white font-
+grotesk font-bold text-sm py-3 rounded-xl"> Activar Mesa Imperial 8+ →
+</button>
+</article>
+
+<!-- Tarjeta 3: Catas y Talleres -->
+<article class="baffo-card rounded-3xl p-6 flex flex-col justify-between gap-6">
+<div class="space-y-3">
+<div class="w-12 h-12 rounded-2xl bg-baffo-cyan border-2 border-baffo-ink flex items-center justify-center font-display text-xl shadow-[2px_2px_0_#181614]">03</div>
+<h3 class="font-display text-2xl">Catas &amp; Talleres Club</h3>
+<p class="text-sm text-baffo-muted leading-relaxed">
+Sesiones guiadas de café de especialidad, cata de vinos o talleres prácticos de fermentación y estirado de masa 72 h.
+</p>
+</div>
+<button type="button" onclick="openEventPreset('Cata / Taller Club', false)" class="baffo-btn w-full bg-baffo-cyan hover:bg-baffo-sky text-baffo-ink font-grotesk
+font-bold text-sm py-3 rounded-xl"> Apuntarse / Reservar Cata →
+</button>
+</article>
+</div>
+</section>
+<!--
+=====================================================================
+-->
+<!-- 7. PIE DE PÁGINA & CONTACTO	-->
+<!--
+=====================================================================
+-->
+<footer id="contacto" class="scroll-mt-24 bg-baffo-ink text-baffo-cream border-t-4 border-baffo-orange">
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 grid grid-cols-1 md:grid-cols-3 gap-10 items-start">
+
+<div class="space-y-4">
+<!-- Wordmark BAFFO en footer -->
+<svg class="h-10 w-auto" viewBox="0 0 264 68" fill="none" xmlns="http://www.w3.org/ 2000/svg" aria-label="BAFFO">
+<g transform="translate(5, 5)" fill="#59CBE8">
+<path fill-rule="evenodd" clip-rule="evenodd" d="M4 4H36C45 4 50 9 50 17C50 23
+46 27.5 40 29C47 30.5 51 35 51 43C51 52 45 57 35 57H4V4ZM19 16V24H31V16H19ZM19
+35V45H33V35H19Z"/>
+<path fill-rule="evenodd" clip-rule="evenodd" d="M57 4H103V57H88V40H72V57H57V4ZM72 16V28H88V16H72Z"/>
+<path d="M110 4H154V18H125V26H148V39H125V57H110V4Z"/>
+<path d="M161 4H205V18H176V26H199V39H176V57H161V4Z"/>
+<path fill-rule="evenodd" clip-rule="evenodd" d="M212 4H255V57H212V4ZM228 17V44H239V17H228Z"/>
+</g>
+<g fill="#FF8200">
+<path fill-rule="evenodd" clip-rule="evenodd" d="M4 4H36C45 4 50 9 50 17C50 23
+46 27.5 40 29C47 30.5 51 35 51 43C51 52 45 57 35 57H4V4ZM19 16V24H31V16H19ZM19
+35V45H33V35H19Z"/>
+<path fill-rule="evenodd" clip-rule="evenodd" d="M57 4H103V57H88V40H72V57H57V4ZM72 16V28H88V16H72Z"/>
+<path d="M110 4H154V18H125V26H148V39H125V57H110V4Z"/>
+<path d="M161 4H205V18H176V26H199V39H176V57H161V4Z"/>
+<path fill-rule="evenodd" clip-rule="evenodd" d="M212 4H255V57H212V4ZM228 17V44H239V17H228Z"/>
+</g>
+</svg>
+<p class="text-sm text-baffo-cream/75 leading-relaxed"> Calle Brigadas Internacionales 1,<br />
+esquina C/ 8 de Marzo 2,<br />
+28805 Ciudad 10, Alcalá de Henares (Madrid)
+</p>
+</div>
+
+<div class="space-y-2.5 text-sm">
+<div class="font-mono text-xs font-bold uppercase tracking-widest text-baffo-yellowSign mb-2">Contacto Directo</div>
+<p>Teléfono: <a href="tel:+34919528497" class="font-mono font-bold text-white hover:text-baffo-cyan underline underline-offset-4">+34 919 528 497</a></p>
+<p>Instagram: <a href="https://instagram.com/baffopizzaclub" target="_blank" rel="noopener noreferrer" class="font-bold text-white hover:text-baffo-cyan underline underline-offset-4">@baffopizzaclub</a></p>
+</div>
+
+<div class="space-y-3">
+<div class="font-mono text-xs font-bold uppercase tracking-widest text-baffo-yellowSign">Reserva directa</div>
+<p class="text-sm text-baffo-cream/75">¿Vienes a cenar o celebras un cumpleaños?
+Elige tu mesa exacta en el mapa 3D.</p>
+<button type="button" onclick="scrollToReservas()"
+class="baffo-btn bg-baffo-cyan text-baffo-ink font-grotesk font-bold text-sm px-5 py-2.5 rounded-xl border-white">
+Ir al Mapa 3D →
+</button>
+</div>
+</div>
+<div class="border-t border-white/10 py-4 text-center font-mono text-xs text-baffo-cream/ 45">
+© 2026 Baffo Pizza Club · Ciudad 10, Alcalá de Henares.
+</div>
+</footer>
+
+<!--
+=====================================================================
+-->
+<!-- 8. CARRITO LATERAL PICK-UP	-->
+<!--
+=====================================================================
+-->
+<div id="cart-backdrop" class="fixed inset-0 bg-baffo-ink/55 z-[60] hidden opacity-0 transition-opacity duration-200"></div>
+
+<aside id="cart-drawer"
+class="fixed top-0 right-0 h-full w-full max-w-md bg-baffo-cream border-l-4 border-baffo-ink z-[70] translate-x-full flex flex-col shadow-2xl"
+aria-label="Carrito de pedido Pick-Up">
+<div class="p-5 bg-baffo-creamLight border-b-2 border-baffo-ink flex items-center justify-between">
+<div>
+<h2 class="font-display text-xl">Carrito Pick-Up</h2>
+<p class="font-mono text-[11px] text-baffo-muted">Recogida en Ciudad 10</p>
+</div>
+<div class="flex items-center gap-2">
+<button id="clear-cart-btn" type="button" class="font-mono text-[11px] underline text-baffo-muted hover:text-baffo-redSign">Vaciar</button>
+<button id="close-cart-btn" type="button" class="w-9 h-9 rounded-xl border-2 border-baffo-ink bg-baffo-cream hover:bg-baffo-yellowSign font-bold text-lg">✕</button>
+</div>
+</div>
+
+<div id="cart-items" class="flex-1 overflow-y-auto p-5 space-y-3"></div>
+
+<div class="p-5 bg-baffo-creamLight border-t-2 border-baffo-ink space-y-3.5">
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+<label class="block text-xs font-bold"> Hora de recogida
+<select id="pickup-time" class="mt-1 w-full bg-white border-2 border-baffo-ink rounded-xl px-2.5 py-2 font-mono text-xs font-bold">
+<option value="Lo antes posible">Lo antes posible</option>
+<option value="20:00">20:00</option>
+<option value="20:30">20:30</option>
+<option value="21:00">21:00</option>
+<option value="21:30">21:30</option>
+<option value="22:00">22:00</option>
+</select>
+</label>
+<div class="flex flex-col justify-end text-right">
+<span class="font-mono text-[10px] uppercase text-baffo-muted">Total estimado</
+span>
+<span id="cart-total" class="font-mono font-extrabold text-xl text-baffo-
+orangeDeep">0,00 €</span>
+</div>
+</div>
+
+<label class="block text-xs font-bold"> Notas (alergias, dips extra, sin gluten...)
+<textarea id="order-notes" rows="2" placeholder="Escribe cualquier nota para cocina..." class="mt-1 w-full bg-white border-2 border-baffo-ink rounded-xl p-2 text-xs font-
+normal focus:outline-none focus:ring-2 focus:ring-baffo-orange"></textarea>
+</label>
+
+<div class="grid grid-cols-2 gap-2">
+<button id="whatsapp-order-btn" type="button" class="baffo-btn bg-[#25D366] text-baffo-ink font-grotesk font-bold text-xs py-3 rounded-xl">
+Enviar por WhatsApp
+</button>
+<button id="copy-order-btn" type="button" class="baffo-btn bg-baffo-yellowSign text-baffo-ink font-grotesk font-bold text-xs py-3 rounded-xl">
+Copiar pedido
+</button>
+</div>
+<a href="tel:+34919528497" class="baffo-btn w-full bg-baffo-ink text-baffo-cream font-mono font-bold text-xs py-2.5 rounded-xl flex items-center justify-center gap-2">
+Llamar +34 919 528 497
+</a>
+</div>
+</aside>
+
+<!-- Toast flotante (en lugar de alert()) -->
+<div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[100] bg-baffo-ink text-baffo-cream font-grotesk font-bold text-sm px-5 py-3 rounded-2xl border-2 border-baffo-yellowSign shadow-[4px_4px_0_#FF8200] hidden"></div>
+
+<!--
+=====================================================================
+-->
+<!-- 9. JAVASCRIPT MODULAR (EDITABLE POR DESARROLLADOR)	-->
+<!--
+=====================================================================
+-->
+<script>
+/*
+=====================================================================
+*/
+/* CONFIGURACIÓN GLOBAL Y RUTAS DE LOGOS (EDITAR AQUÍ)	*/
+/*
+=====================================================================
+*/
+const CONFIG = {
+BRAND_NAME: 'BAFFO PIZZA CLUB',
+ADDRESS: 'Calle Brigadas Internacionales 1, esquina C/ 8 de Marzo 2, 28805 Ciudad 10, Alcalá de Henares, Madrid',
+PHONE_DISPLAY: '+34 919 528 497',
+PHONE_HREF: '+34919528497',
+WHATSAPP_NUMBER: '34919528497', // Cambiar aquí cuando tengáis WhatsApp Business móvil
+INSTAGRAM: '@baffopizzaclub',
+/**
+* Si más adelante subís los archivos reales (PNG/GIF/JPG), solo poned la ruta
+* aquí y la web sustituirá automáticamente el SVG/CSS por vuestro archivo.
+*/ ASSETS: {
+logoWordmark: '', // ej: 'assets/logo-baffo.png' logoMano: '',	// ej: 'assets/62133.gif' logoPorcion: '', // ej: 'assets/62092.jpg' cartelBaffo: '', // ej: 'assets/62331.jpg'
+}
+};
+/*
+=====================================================================
+*/
+/* CARTA OFICIAL BAFFO (NO INCLUYE "MITAD Y MITAD")	*/
+/* priceConfirmed: false -> indica al programador revisar el PVP final */
+/*
+=====================================================================
+*/
+const MENU = { pizzas: [
+{ id: 'pz-01', name: 'Marinara', price: 9.00, veg: false, desc: 'Tomate, ajo, orégano, anchoas y aceitunas.' },
+{ id: 'pz-02', name: 'Margherita 3.0', price: 12.00, veg: true, desc: 'Tomate, fior di latte, cherry confitado y albahaca.' },
+{ id: 'pz-03', name: 'Vegetal', price: 13.50, veg: true, desc: 'Verduras asadas de temporada, tomate y fior di latte.' },
+{ id: 'pz-04', name: 'Formaggi', price: 14.00, veg: true, desc: 'Blend de 4 quesos fundidos.' },
+{ id: 'pz-05', name: 'Diavola', price: 15.00, veg: false, desc: 'Receta clásica simplificada, picante equilibrado (sin miel).' },
+{ id: 'pz-06', name: 'Caprichosa', price: 15.00, veg: false, desc: 'Tomate, fior di latte, jamón cocido, champiñón, alcachofas y aceitunas.' },
+{ id: 'pz-07', name: 'Barbacoa Arrosto', price: 15.50, veg: false, desc: 'Sin búfala; carne arrosto y salsa barbacoa.' },
+{ id: 'pz-08', name: 'Fugazzeta', price: 15.50, veg: true, desc: 'Doble masa con cebolla caramelizada y queso fundido.' },
+{ id: 'pz-09', name: 'Carbonara', price: 15.50, veg: false, desc: 'Guanciale/papada, pecorino, crema de yema y pimienta negra.' },
+{ id: 'pz-10', name: 'Pepperoni 2.0', price: 16.00, veg: false, desc: 'Doble pepperoni con toque de miel.' },
+{ id: 'pz-11', name: 'Ibérica', price: 16.00, veg: false, desc: 'Jamón ibérico y búfala fresca en pase frío.' },
+{ id: 'pz-12', name: 'Boletus y Papada', price: 16.50, veg: false, desc: 'Sin tomate; boletus salteados y papada en pase frío.' },
+{ id: 'pz-13', name: 'Mortadella', price: 16.50, veg: false, desc: 'Mortadella italiana, burrata/stracciatella y pistacho.' },
+],
+especiales: [
+{ id: 'es-01', name: 'Piña Asada & Capicolla', price: 17.00, veg: false, desc: 'Base tomate, piña asada y capicolla.' },
+{ id: 'es-02', name: 'Fungi & Hinojo', price: 17.00, veg: true, desc: 'Especial vegetariana de setas e hinojo.' },
+{ id: 'es-03', name: 'Espárrago Verde & Panceta', price: 17.50, veg: false, desc: 'Base crème fraîche, espárrago verde y panceta.' },
+{ id: 'es-04', name: 'White Pepperoni', price: 17.50, veg: false, desc: 'Base blanca de queso y pepperoni crujiente (sin miel).' },
+{ id: 'es-05', name: 'Vodka Pepperoni', price: 18.00, veg: false, desc: 'Salsa vodka, pepperoni y stracciatella fresca.' },
+{ id: 'es-06', name: 'Lomito Mechado & Mostaza', price: 18.00, veg: false, desc: 'Mostaza Dijon y borde de semillas.' },
+{ id: 'es-07', name: 'La Tucumana', price: 18.50, veg: false, desc: 'Milanesa, provolone y borde de ajo (sin miel).' },
+{ id: 'es-08', name: 'Nórdica', price: 18.50, veg: false, desc: 'Receta de autor de rotación mensual.' },
+],
+sandwiches: [
+{ id: 'sw-01', name: 'Milanesa · Sándwich Tucumano', price: 12.00, veg: false, priceConfirmed: false, desc: 'En bollo de masa de pizza horneado.' },
+{ id: 'sw-02', name: 'Lomito', price: 11.50, veg: false, priceConfirmed: false, desc: 'En bollo de masa de pizza horneado.' },
+{ id: 'sw-03', name: 'Mortadella', price: 10.50, veg: false, priceConfirmed: false, desc: 'En bollo de masa de pizza horneado.' },
+{ id: 'sw-04', name: 'Mortadella Trufada', price: 10.50, veg: false, priceConfirmed: true, desc: 'En bollo de masa de pizza horneado (precio confirmado).' },
+{ id: 'sw-05', name: 'Caprese', price: 9.50, veg: true, priceConfirmed: false, desc: 'Mozzarella, tomate, albahaca y AOVE.' },
+],
+entrantes: [
+{ id: 'en-01', name: 'Empanadas Artesanales', price: 3.50, veg: false, priceConfirmed: false, desc: 'Preguntar sabores del día.' },
+],
+dips: [
+{ id: 'dp-01', name: 'Mayonesa casera', price: 1.50, veg: true, priceConfirmed: false, desc: 'Elaborada con leche, sin huevo.' },
+{ id: 'dp-02', name: 'Mostaza Suave Nórdica', price: 1.50, veg: true, priceConfirmed: false, desc: 'Estilo IKEA.' },
+{ id: 'dp-03', name: 'Aceite de albahaca', price: 1.50, veg: true, priceConfirmed: false, desc: 'AOVE aromatizado de la casa.' },
+{ id: 'dp-04', name: 'Pesto de pistacho', price: 1.50, veg: true, priceConfirmed: false, desc: 'Cremoso y tostado.' },
+{ id: 'dp-05', name: 'Mayonesa de apio', price: 1.50, veg: true, priceConfirmed: false, desc: 'Elaborada con leche, sin huevo.' },
+{ id: 'dp-06', name: 'Mayonesa de remolacha', price: 1.50, veg: true, priceConfirmed: false, desc: 'Elaborada con leche, sin huevo.' },
+{ id: 'dp-07', name: 'Dip de tomate clásico', price: 1.50, veg: true, priceConfirmed: false, desc: 'Base de pizza.' },
+],
+bebidas: [
+{ id: 'bb-01', name: 'Stella Artois (barril)', price: 3.50, priceConfirmed: false, desc: 'Caña / copa tirada al momento.' },
+{ id: 'bb-02', name: 'Alhambra Reserva 1925 (30 cl)', price: 3.80, priceConfirmed: false, desc: 'Botella bien fría.' },
+{ id: 'bb-03', name: 'Mahou 5 Estrellas (1/3)', price: 3.00, priceConfirmed: false, desc: 'Botella 33 cl.' },
+{ id: 'bb-04', name: 'Mahou 0,0 / 0,0 Tostada (1/3)', price: 3.00, priceConfirmed: false, desc: 'Botella 33 cl.' },
+{ id: 'bb-05', name: 'Solán de Cabras con gas (1/3)', price: 2.50, priceConfirmed: false, desc: 'Agua mineral con gas.' },
+{ id: 'bb-06', name: 'Solán de Cabras sin gas (500 ml)', price: 2.20, priceConfirmed: false, desc: 'Agua mineral natural.' },
+{ id: 'bb-07', name: 'Refrescos variado', price: 2.80, priceConfirmed: false, desc: 'Coca-Cola / Fanta / etc.' },
+]
+};
+
+/*
+=====================================================================
+*/
+/* PLANO OFICIAL DE MESAS CIUDAD 10 (COORDENADAS 3D Y 2D)	*/
+/* Nota: la etiqueta duplicada "H4" en ventana alta proviene del plano  */
+/* original y puede renombrarse libremente aquí si lo necesitáis.	*/
+/*
+=====================================================================
+*/
+const TABLES = [
+// RESERVADO (Se unifican en 1 mesa imperial al activar "Grupo 8+")
+{ id: 'M1', label: '1', zone: 'Reservado', cap: 4, x: -7.2, z: -5.0, w: 1.5, d: 1.5, shape: 'rect' },
+{ id: 'M2', label: '2', zone: 'Reservado', cap: 4, x: -4.2, z: -5.0, w: 1.5, d: 1.5, shape: 'rect' },
+{ id: 'M3', label: '3', zone: 'Reservado', cap: 4, x: -7.2, z: -2.0, w: 1.5, d: 1.5, shape: 'rect' },
+{ id: 'M4', label: '4', zone: 'Reservado', cap: 4, x: -4.2, z: -2.0, w: 1.5, d: 1.5, shape: 'rect' },
+
+// SALÓN PRINCIPAL (Mesas 5–14)
+{ id: 'M5', label: '5', zone: 'Salón', cap: 4, x: 0.4, z: -4.8, w: 1.5, d: 1.5, shape: 'rect' },
+{ id: 'M6', label: '6', zone: 'Salón', cap: 4, x: 3.4, z: -4.8, w: 1.5, d: 1.5, shape: 'rect' },
+{ id: 'M7', label: '7', zone: 'Salón', cap: 6, x: 6.8, z: -4.8, w: 2.3, d: 1.4, shape: 'rect' },
+{ id: 'M8', label: '8', zone: 'Salón', cap: 4, x: 0.4, z: -1.4, w: 1.5, d: 1.5, shape: 'rect' },
+{ id: 'M9', label: '9', zone: 'Salón', cap: 4, x: 3.4, z: -1.4, w: 1.5, d: 1.5, shape: 'rect' },
+{ id: 'M10', label: '10', zone: 'Salón', cap: 2, x: 6.8, z: -1.4, w: 1.2, d: 1.2, shape: 'round' },
+{ id: 'M11', label: '11', zone: 'Salón', cap: 4, x: -6.8, z: 2.0, w: 1.5, d: 1.5, shape: 'rect' },
+{ id: 'M12', label: '12', zone: 'Salón', cap: 4, x: -3.4, z: 2.0, w: 1.5, d: 1.5, shape: 'rect' },
+{ id: 'M13', label: '13', zone: 'Salón', cap: 6, x: 0.2, z: 2.0, w: 2.3, d: 1.4, shape: 'rect' },
+{ id: 'M14', label: '14', zone: 'Salón', cap: 2, x: 3.8, z: 2.0, w: 1.2, d: 1.2, shape: 'round' },
+
+// BARRA DE PIZZA (B1–B6)
+{ id: 'B1', label: 'B1', zone: 'Barra Pizza', cap: 1, x: 6.0, z: 1.6, w: 0.75, d: 0.75, shape: 'stool' },
+{ id: 'B2', label: 'B2', zone: 'Barra Pizza', cap: 1, x: 6.0, z: 2.7, w: 0.75, d: 0.75, shape: 'stool' },
+{ id: 'B3', label: 'B3', zone: 'Barra Pizza', cap: 1, x: 6.0, z: 3.8, w: 0.75, d: 0.75, shape: 'stool' },
+{ id: 'B4', label: 'B4', zone: 'Barra Pizza', cap: 1, x: 7.4, z: 1.6, w: 0.75, d: 0.75, shape: 'stool' },
+{ id: 'B5', label: 'B5', zone: 'Barra Pizza', cap: 1, x: 7.4, z: 2.7, w: 0.75, d: 0.75, shape: 'stool' },
+{ id: 'B6', label: 'B6', zone: 'Barra Pizza', cap: 1, x: 7.4, z: 3.8, w: 0.75, d: 0.75, shape: 'stool' },
+
+// VENTANA ALTA (H4, H4, H6, H7)
+{ id: 'H4a', label: 'H4', zone: 'Ventana Alta', cap: 1, x: -7.0, z: 4.55, w: 0.75, d: 0.75, shape: 'high' },
+{ id: 'H4b', label: 'H4', zone: 'Ventana Alta', cap: 1, x: -5.4, z: 4.55, w: 0.75, d: 0.75, shape: 'high' },
+{ id: 'H6', label: 'H6', zone: 'Ventana Alta', cap: 1, x: -3.8, z: 4.55, w: 0.75, d: 0.75, shape: 'high' },
+{ id: 'H7', label: 'H7', zone: 'Ventana Alta', cap: 1, x: -2.2, z: 4.55, w: 0.75, d: 0.75, shape: 'high' },
+
+// TERRAZA EXTERIOR (T1–T4)
+{ id: 'T1', label: 'T1', zone: 'Terraza', cap: 4, x: -5.8, z: 7.6, w: 1.5, d: 1.5, shape: 'rect' },
+{ id: 'T2', label: 'T2', zone: 'Terraza', cap: 4, x: -2.2, z: 7.6, w: 1.5, d: 1.5, shape: 'rect' },
+{ id: 'T3', label: 'T3', zone: 'Terraza', cap: 4, x: 1.4, z: 7.6, w: 1.5, d: 1.5, shape: 'rect' },
+{ id: 'T4', label: 'T4', zone: 'Terraza', cap: 4, x: 5.0, z: 7.6, w: 1.5, d: 1.5, shape: 'rect' },
+];
+
+/* === RENDER LOGO SWAP === */
+function applyCustomAssets() { Object.entries(CONFIG.ASSETS).forEach(([slot, src]) => { if (!src) return;
+const target = document.querySelector(`[data-asset-slot="${slot}"]`); if (target) {
+target.innerHTML = `<img src="${src}" alt="${slot}" class="max-w-full h-auto rounded-xl object-contain" />`;
+}
+});
+}
+
+/* === UTILIDADES === */
+const formatEUR = (n) => n.toFixed(2).replace('.', ',') + ' €'; let toastTimer;
+function showToast(msg) {
+const el = document.getElementById('toast'); el.textContent = msg; el.classList.remove('hidden'); clearTimeout(toastTimer);
+toastTimer = setTimeout(() => el.classList.add('hidden'), 2400);
+}
+
+function copyTextSafe(text, okMsg = 'Copiado al portapapeles') { const ta = document.createElement('textarea');
+ta.value = text; document.body.appendChild(ta); ta.select();
+try {
+document.execCommand('copy'); showToast(okMsg);
+} catch (e) {
+showToast('No se pudo copiar automáticamente');
+}
+document.body.removeChild(ta);
+}
+
+/* === CARTA & CARRITO === */
+let activeTab = 'pizzas';
+let pizzaSubTab = 'principal'; // 'principal' | 'especiales' let dietFilter = 'all';	// 'all' | 'veg'
+let cart = JSON.parse(localStorage.getItem('baffo_pickup_cart_v2') || '[]');
+
+function renderMenu() {
+const container = document.getElementById('menu-content'); const filterFn = (item) => dietFilter === 'all' || item.veg === true;
+
+if (activeTab === 'pizzas') {
+const list = (pizzaSubTab === 'principal' ? MENU.pizzas : MENU.especiales).filter(filterFn);
+container.innerHTML = `
+<div class="flex flex-wrap items-center gap-2">
+<button type="button" onclick="setPizzaSubTab('principal')"
+class="font-grotesk font-bold text-xs sm:text-sm px-4 py-2 rounded-xl border-2 border-baffo-ink ${pizzaSubTab === 'principal' ? 'bg-baffo-cyan text-baffo-ink' : 'bg-baffo-creamLight text-baffo-muted'}">
+Carta Principal (13)
+</button>
+<button type="button" onclick="setPizzaSubTab('especiales')"
+class="font-grotesk font-bold text-xs sm:text-sm px-4 py-2 rounded-xl border-2 border-baffo-ink ${pizzaSubTab === 'especiales' ? 'bg-baffo-yellowSign text-baffo-ink' : 'bg-baffo-creamLight text-baffo-muted'}">
+Especiales · Rotación (8)
+</button>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+${list.map(renderMenuCard).join('')}
+</div>
+`;
+} else if (activeTab === 'sandwiches') {
+const list = MENU.sandwiches.filter(filterFn); container.innerHTML = `
+<p class="font-mono text-xs font-bold uppercase text-baffo-muted">Turno noche · En bollo de masa de pizza horneado</p>
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+${list.map(renderMenuCard).join('')}
+</div>
+`;
+} else if (activeTab === 'entrantes') {
+const emp = MENU.entrantes.filter(filterFn); const dips = MENU.dips.filter(filterFn); container.innerHTML = `
+<div class="space-y-4">
+<h3 class="font-display text-2xl">Entrantes</h3>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-5">$
+{emp.map(renderMenuCard).join('')}</div>
+</div>
+<div class="space-y-4 pt-4">
+<div class="flex flex-wrap items-center justify-between gap-2">
+<h3 class="font-display text-2xl">7 Dips &amp; Salsas Caseros</h3>
+<span class="font-mono text-xs font-bold bg-baffo-yellowSign border border-baffo-ink px-2.5 py-1 rounded-full">1,50 € / ud (editable)</span>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+${dips.map(renderMenuCard).join('')}
+</div>
+</div>
+`;
+} else if (activeTab === 'bebidas') { container.innerHTML = `
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+${MENU.bebidas.map(item => renderMenuCard(item, false)).join('')}
+</div>
+`;
+}
+}
+
+function renderMenuCard(item, showVeg = true) { return `
+<article class="baffo-card rounded-2xl p-5 flex flex-col justify-between gap-4">
+<div class="space-y-1.5">
+<div class="flex items-start justify-between gap-3">
+<h3 class="font-grotesk font-bold text-lg leading-tight text-baffo-ink">
+${item.name}
+${showVeg && item.veg ? '<span class="inline-block bg-baffo-cyan/45 border border-baffo-ink font-mono text-[10px] font-bold px-1.5 py-0.5 rounded ml-1 align-middle">v</span>' : ''}
+</h3>
+<span class="font-mono font-extrabold text-base text-baffo-orangeDeep shrink-0">$
+{formatEUR(item.price)}</span>
+</div>
+<p class="text-sm text-baffo-muted leading-snug">${item.desc || ''}</p>
+</div>
+<button type="button"
+onclick="addToCart('${item.id}', '${item.name.replace(/'/g, "\\'")}', ${item.price})" class="baffo-btn w-full bg-baffo-cream hover:bg-baffo-yellowSign text-baffo-ink
+font-mono font-bold text-xs uppercase py-2.5 rounded-xl">
++ Añadir
+</button>
+</article>
+`;
+}
+
+function setPizzaSubTab(sub) { pizzaSubTab = sub; renderMenu();
+}
+
+document.querySelectorAll('.menu-tab').forEach(btn => { btn.addEventListener('click', () => {
+activeTab = btn.dataset.tab; document.querySelectorAll('.menu-tab').forEach(b => { const active = b.dataset.tab === activeTab; b.classList.toggle('bg-baffo-orange', active); b.classList.toggle('text-white', active); b.classList.toggle('bg-baffo-creamLight', !active); b.classList.toggle('text-baffo-ink', !active);
+});
+renderMenu();
+});
+});
+
+document.getElementById('filter-all').addEventListener('click', () => { dietFilter = 'all';
+document.getElementById('filter-all').className = 'diet-btn bg-baffo-ink text-baffo-cream font-mono text-xs font-bold px-3 py-1.5 rounded-lg border-2 border-baffo-ink';
+document.getElementById('filter-veg').className = 'diet-btn bg-baffo-creamLight text-baffo-ink font-mono text-xs font-bold px-3 py-1.5 rounded-lg border-2 border-baffo-ink';
+renderMenu();
+});
+
+document.getElementById('filter-veg').addEventListener('click', () => { dietFilter = 'veg';
+document.getElementById('filter-veg').className = 'diet-btn bg-baffo-cyan text-baffo-ink font-mono text-xs font-bold px-3 py-1.5 rounded-lg border-2 border-baffo-ink';
+document.getElementById('filter-all').className = 'diet-btn bg-baffo-creamLight text-baffo-ink font-mono text-xs font-bold px-3 py-1.5 rounded-lg border-2 border-baffo-ink';
+renderMenu();
+});
+
+function saveCart() {
+localStorage.setItem('baffo_pickup_cart_v2', JSON.stringify(cart));
+renderCart();
+}
+
+function addToCart(id, name, price) { const ex = cart.find(i => i.id === id); if (ex) ex.qty += 1;
+else cart.push({ id, name, price, qty: 1 }); saveCart();
+showToast(`Añadido: ${name}`);
+}
+
+function updateCartQty(id, delta) { const ex = cart.find(i => i.id === id); if (!ex) return;
+ex.qty += delta;
+if (ex.qty <= 0) cart = cart.filter(i => i.id !== id); saveCart();
+}
+
+function renderCart() {
+const listEl = document.getElementById('cart-items');
+const countEl = document.getElementById('cart-count-badge'); const totalEl = document.getElementById('cart-total');
+const qty = cart.reduce((s, i) => s + i.qty, 0);
+const total = cart.reduce((s, i) => s + i.qty * i.price, 0); countEl.textContent = qty;
+totalEl.textContent = formatEUR(total);
+
+if (!cart.length) {
+listEl.innerHTML = `<div class="text-center py-14 text-baffo-muted space-y-2"><p class="font-display text-lg">Tu carrito está vacío</p><p class="text-sm">Añade pizzas, sándwiches, empanadas, dips o bebidas para recoger.</p></div>`;
+return;
+}
+
+listEl.innerHTML = cart.map(i => `
+<div class="bg-baffo-creamLight border-2 border-baffo-ink rounded-2xl p-3 flex items-center justify-between gap-2 shadow-[2px_2px_0_#181614]">
+<div class="min-w-0">
+<div class="font-grotesk font-bold text-sm truncate">${i.name}</div>
+<div class="font-mono text-xs text-baffo-orangeDeep font-bold">$
+{formatEUR(i.price)} / ud</div>
+</div>
+<div class="flex items-center gap-1.5 shrink-0">
+<button type="button" onclick="updateCartQty('${i.id}', -1)" class="w-7 h-7 rounded-lg border-2 border-baffo-ink bg-baffo-cream font-bold">−</button>
+<span class="w-5 text-center font-mono font-extrabold text-sm">${i.qty}</span>
+<button type="button" onclick="updateCartQty('${i.id}', 1)" class="w-7 h-7 rounded-lg border-2 border-baffo-ink bg-baffo-cream font-bold">+</button>
+</div>
+</div>
+`).join('');
+}
+
+function buildCartMessage() {
+const time = document.getElementById('pickup-time').value;
+const notes = document.getElementById('order-notes').value.trim(); const total = cart.reduce((s, i) => s + i.qty * i.price, 0);
+const lines = [
+`Hola! Pedido Pick-Up para ${CONFIG.BRAND_NAME} (Ciudad 10):`, '',
+...cart.map(i => `• ${i.qty}x ${i.name} — ${formatEUR(i.qty * i.price)}`), '',
+`TOTAL ESTIMADO: ${formatEUR(total)}`,
+`HORA DE RECOGIDA: ${time}`,
+];
+if (notes) lines.push(`NOTAS / ALERGIAS: ${notes}`); return lines.join('\n');
+}
+
+const cartDrawer = document.getElementById('cart-drawer'); const cartBackdrop = document.getElementById('cart-backdrop'); function openCart() {
+cartBackdrop.classList.remove('hidden'); requestAnimationFrame(() => { cartBackdrop.classList.remove('opacity-0'); cartDrawer.classList.remove('translate-x-full');
+});
+}
+function closeCart() { cartDrawer.classList.add('translate-x-full'); cartBackdrop.classList.add('opacity-0');
+setTimeout(() => cartBackdrop.classList.add('hidden'), 200);
+}
+
+document.getElementById('open-cart-btn').addEventListener('click', openCart); document.getElementById('close-cart-btn').addEventListener('click', closeCart); cartBackdrop.addEventListener('click', closeCart); document.getElementById('clear-cart-btn').addEventListener('click', () => { cart = [];
+saveCart(); showToast('Carrito vaciado'); });
+document.getElementById('copy-order-btn').addEventListener('click', () => { if (!cart.length) return showToast('Añade algún producto primero'); copyTextSafe(buildCartMessage(), 'Pedido copiado');
+});
+document.getElementById('whatsapp-order-btn').addEventListener('click', () => {
+if (!cart.length) return showToast('Añade algún producto primero'); window.open(`https://wa.me/${CONFIG.WHATSAPP_NUMBER}?text=$
+{encodeURIComponent(buildCartMessage())}`, '_blank', 'noopener,noreferrer');
+});
+
+/* === RESERVAS & LOCALSTORAGE === */
+let savedReservations = JSON.parse(localStorage.getItem('baffo_demo_reservations_v2')
+|| '[]');
+let selectedTableId = 'M5'; let isGroup8Active = false; let imperialGuests = 12;
+let currentResType = 'Mesa (Comida/Cena)'; let editingResId = null;
+
+function getDefaultDate() { const d = new Date();
+return d.toISOString().split('T')[0];
+}
+document.getElementById('res-date').value = getDefaultDate();
+
+function getReservedTableIds() { const ids = new Set();
+savedReservations.forEach(r => ids.add(r.tableId)); return ids;
+}
+
+function updateSelectedTableUI() {
+const titleEl = document.getElementById('selected-table-title'); const capEl = document.getElementById('selected-table-cap'); const badgeEl = document.getElementById('selected-table-badge'); const sliderBox = document.getElementById('imperial-slider-box'); const guestsInput = document.getElementById('res-guests');
+
+if (isGroup8Active) {
+titleEl.textContent = 'Mesa Imperial · Reservado';
+capEl.textContent = `Capacidad dinámica: ${imperialGuests} pax (8–22)`; badgeEl.textContent = '8+';
+badgeEl.className = 'font-mono text-xs font-extrabold bg-baffo-yellowSign text-baffo-ink border-2 border-baffo-ink px-2.5 py-1 rounded-lg';
+sliderBox.classList.remove('hidden'); guestsInput.value = imperialGuests;
+} else {
+const t = TABLES.find(x => x.id === selectedTableId) || TABLES[4]; titleEl.textContent = `${t.shape === 'stool' || t.shape === 'high' ? 'Puesto' : 'Mesa'} $
+{t.label} · ${t.zone}`;
+capEl.textContent = `Capacidad: ${t.cap} pax`; badgeEl.textContent = t.label;
+badgeEl.className = 'font-mono text-xs font-extrabold bg-baffo-orange text-white border-2 border-baffo-ink px-2.5 py-1 rounded-lg';
+sliderBox.classList.add('hidden');
+if (Number(guestsInput.value) > t.cap && Number(guestsInput.value) < 8) { guestsInput.value = t.cap;
+}
+}
+refresh3DSelectionColors(); render2DMap();
+}
+
+function selectTable(tableId) {
+if (isGroup8Active && ['M1', 'M2', 'M3', 'M4'].includes(tableId)) return; isGroup8Active = false;
+selectedTableId = tableId; toggleImperialTable3D(false); updateSelectedTableUI();
+}
+
+function activateGroup8(guests = 12) { isGroup8Active = true; selectedTableId = 'IMPERIAL';
+imperialGuests = Math.max(8, Math.min(22, Number(guests) || 12)); document.getElementById('imperial-guests').value = imperialGuests; document.getElementById('imperial-guests-label').textContent = `${imperialGuests} pax`; setReservationType('Evento / Grupo Privado');
+toggleImperialTable3D(true); updateSelectedTableUI();
+flyCameraTo(-5.7, -3.5, 11.5, 0.55, 0.78);
+}
+
+function setReservationType(type) { currentResType = type;
+document.querySelectorAll('.res-type-pill').forEach(p => { const active = p.dataset.type === type; p.classList.toggle('bg-baffo-orange', active); p.classList.toggle('text-white', active); p.classList.toggle('bg-baffo-creamLight', !active); p.classList.toggle('text-baffo-ink', !active);
+});
+document.getElementById('birthday-extras').classList.toggle('hidden', type !== 'Cumpleaños');
+}
+
+document.querySelectorAll('.res-type-pill').forEach(p => { p.addEventListener('click', () => setReservationType(p.dataset.type));
+});
+document.getElementById('imperial-guests').addEventListener('input', (e) => { imperialGuests = Number(e.target.value);
+document.getElementById('imperial-guests-label').textContent = `${imperialGuests} pax`; document.getElementById('res-guests').value = imperialGuests; document.getElementById('selected-table-cap').textContent = `Capacidad dinámica: $
+{imperialGuests} pax (8–22)`; rebuildImperialTableMesh(imperialGuests); render2DMap();
+});
+
+document.getElementById('res-guests').addEventListener('change', (e) => { const val = Number(e.target.value);
+if (val >= 8 && !isGroup8Active) { activateGroup8(val);
+showToast('Grupo 8+: hemos activado la Mesa Imperial en el Reservado');
+}
+});
+
+document.getElementById('btn-group8').addEventListener('click', () => { activateGroup8(imperialGuests);
+showToast('Modo Grupo 8+ activado en Reservado');
+});
+
+function scrollToReservas() {
+document.getElementById('reservas').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function openEventPreset(type, useGroup8) { scrollToReservas();
+setTimeout(() => {
+if (useGroup8) activateGroup8(12); setReservationType(type); document.getElementById('tab-res-form').click(); showToast(`Reserva lista: ${type}`);
+}, 300);
+}
+
+function buildReservationSummary() {
+const name = document.getElementById('res-name').value.trim() || '(Sin nombre)'; const phone = document.getElementById('res-phone').value.trim() || '(Sin teléfono)'; const guests = document.getElementById('res-guests').value;
+const date = document.getElementById('res-date').value; const time = document.getElementById('res-time').value;
+const notes = document.getElementById('res-notes').value.trim();
+const extras = Array.from(document.querySelectorAll('.bday-extra:checked')).map(c => c.value);
+const tLabel = isGroup8Active
+? `Mesa Imperial (${imperialGuests} pax) · Reservado`
+: `${(TABLES.find(t => t.id === selectedTableId) || {}).label} · ${(TABLES.find(t => t.id
+=== selectedTableId) || {}).zone}`;
+
+const lines = [
+`Hola! Solicitud de reserva en ${CONFIG.BRAND_NAME} (Ciudad 10):`,
+`• Mesa / Zona: ${tLabel}`,
+`• Tipo: ${currentResType}`,
+`• Fecha y hora: ${date} a las ${time}`,
+`• Comensales: ${guests}`,
+`• Nombre: ${name}`,
+`• Teléfono: ${phone}`,
+];
+if (extras.length) lines.push(`• Extras Cumpleaños: ${extras.join(', ')}`); if (notes) lines.push(`• Observaciones: ${notes}`);
+return lines.join('\n');
+}
+
+document.getElementById('btn-res-whatsapp').addEventListener('click', () => { window.open(`https://wa.me/${CONFIG.WHATSAPP_NUMBER}?text=$
+{encodeURIComponent(buildReservationSummary())}`, '_blank', 'noopener,noreferrer');
+});
+
+document.getElementById('btn-res-copy').addEventListener('click', () => { copyTextSafe(buildReservationSummary(), 'Resumen de reserva copiado');
+});
+
+document.getElementById('reservation-form').addEventListener('submit', (e) => { e.preventDefault();
+const extras = Array.from(document.querySelectorAll('.bday-extra:checked')).map(c => c.value);
+const payload = {
+id: editingResId || 'res-' + Date.now(),
+tableId: isGroup8Active ? 'IMPERIAL' : selectedTableId,
+tableLabel: isGroup8Active ? `Imperial (${imperialGuests})` : (TABLES.find(t => t.id === selectedTableId)?.label || selectedTableId),
+zone: isGroup8Active ? 'Reservado' : (TABLES.find(t => t.id === selectedTableId)?.zone || 'Salón'),
+type: currentResType, extras,
+name: document.getElementById('res-name').value.trim(), phone: document.getElementById('res-phone').value.trim(), guests: Number(document.getElementById('res-guests').value), date: document.getElementById('res-date').value,
+time: document.getElementById('res-time').value,
+notes: document.getElementById('res-notes').value.trim(),
+};
+if (editingResId) {
+savedReservations = savedReservations.map(r => r.id === editingResId ? payload : r);
+editingResId = null;
+showToast('Reserva modificada (Demo)');
+} else { savedReservations.unshift(payload);
+showToast('Reserva guardada en Mis Reservas (Demo)');
+}
+localStorage.setItem('baffo_demo_reservations_v2', JSON.stringify(savedReservations));
+renderReservationsList(); refresh3DSelectionColors(); render2DMap();
+document.getElementById('tab-res-list').click();
+});
+
+function renderReservationsList() {
+document.getElementById('saved-res-count').textContent = savedReservations.length; const box = document.getElementById('reservations-list-panel');
+if (!savedReservations.length) {
+box.innerHTML = `<div class="text-center py-10 text-baffo-muted text-sm">Aún no tienes reservas guardadas en esta demo.</div>`;
+return;
+}
+box.innerHTML = savedReservations.map(r => `
+<div class="bg-baffo-cream border-2 border-baffo-ink rounded-2xl p-3.5 space-y-2 shadow-[2px_2px_0_#181614]">
+<div class="flex items-start justify-between gap-2">
+<div>
+<div class="font-grotesk font-bold text-sm">${r.name} · ${r.guests} pax</div>
+<div class="font-mono text-[11px] text-baffo-orangeDeep font-bold">Mesa $
+{r.tableLabel} · ${r.zone}</div>
+</div>
+<span class="font-mono text-[10px] font-bold bg-baffo-ink text-white px-2 py-0.5 rounded">${r.date} ${r.time}</span>
+</div>
+<div class="text-xs text-baffo-muted">${r.type}${r.extras?.length ? ' · ' + r.extras.join(', ') : ''}</div>
+${r.notes ? `<div class="text-xs italic text-baffo-ink/80">"${r.notes}"</div>` : ''}
+<div class="flex gap-2 pt-1">
+<button type="button" onclick="editReservation('${r.id}')" class="flex-1 bg-baffo-cyan border-2 border-baffo-ink rounded-lg py-1 font-mono text-[11px] font-bold">Modificar</ button>
+<button type="button" onclick="deleteReservation('${r.id}')" class="flex-1 bg-baffo-creamLight border-2 border-baffo-ink rounded-lg py-1 font-mono text-[11px] font-bold text-baffo-redSign">Cancelar</button>
+</div>
+</div>
+`).join('');
+}
+function editReservation(id) {
+const r = savedReservations.find(x => x.id === id); if (!r) return;
+editingResId = r.id;
+document.getElementById('res-name').value = r.name; document.getElementById('res-phone').value = r.phone; document.getElementById('res-date').value = r.date; document.getElementById('res-time').value = r.time; document.getElementById('res-guests').value = r.guests; document.getElementById('res-notes').value = r.notes || ''; setReservationType(r.type);
+if (r.tableId === 'IMPERIAL') { activateGroup8(r.guests);
+} else { selectTable(r.tableId);
+const t = TABLES.find(x => x.id === r.tableId); if (t) flyCameraTo(t.x, t.z, 12, 0.72, 0.72);
+}
+document.getElementById('tab-res-form').click();
+}
+
+function deleteReservation(id) {
+savedReservations = savedReservations.filter(x => x.id !== id); localStorage.setItem('baffo_demo_reservations_v2',
+JSON.stringify(savedReservations)); renderReservationsList(); refresh3DSelectionColors(); render2DMap(); showToast('Reserva cancelada');
+}
+
+document.getElementById('tab-res-form').addEventListener('click', () => { document.getElementById('reservation-form').classList.remove('hidden'); document.getElementById('reservations-list-panel').classList.add('hidden'); document.getElementById('tab-res-form').className = 'font-grotesk font-bold text-xs
+py-2 rounded-xl bg-baffo-ink text-white transition-colors';
+document.getElementById('tab-res-list').className = 'font-grotesk font-bold text-xs py-2 rounded-xl text-baffo-ink hover:bg-baffo-cheese transition-colors';
+});
+
+document.getElementById('tab-res-list').addEventListener('click', () => { document.getElementById('reservation-form').classList.add('hidden'); document.getElementById('reservations-list-panel').classList.remove('hidden'); document.getElementById('tab-res-list').className = 'font-grotesk font-bold text-xs py-2
+rounded-xl bg-baffo-ink text-white transition-colors';
+document.getElementById('tab-res-form').className = 'font-grotesk font-bold text-xs py-2 rounded-xl text-baffo-ink hover:bg-baffo-cheese transition-colors';
+});
+
+/* === MOTOR 3D THREE.JS + FALLBACK 2D === */
+let use2DMode = false; let isNightMode = false;
+let scene, camera, renderer, raycaster, pointer; let tableMeshes = {};
+let imperialGroup = null; let labelElements = {};
+let dayLights = [], nightLights = []; let animFrameId = null;
+
+// Controlador de cámara orbital propio (sin depender de OrbitControls.js externo) const camState = {
+theta: 0.45,
+phi: 0.78,
+radius: 23.5,
+target: { x: 0, y: 0.4, z: 1.2 },
+goalTheta: 0.45,
+goalPhi: 0.78,
+goalRadius: 23.5,
+goalTarget: { x: 0, y: 0.4, z: 1.2 },
+};
+
+function flyCameraTo(tx, tz, rad = 18, theta = 0.48, phi = 0.76) { camState.goalTarget.x = tx;
+camState.goalTarget.z = tz; camState.goalRadius = rad; camState.goalTheta = theta; camState.goalPhi = phi;
+}
+
+function init3DEngine() {
+const canvas = document.getElementById('baffo-3d-canvas'); const viewport = document.getElementById('map3d-viewport'); if (!window.THREE) {
+switchTo2DFallback(); return;
+}
+try {
+renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2)); renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+} catch (err) {
+console.warn('WebGL no disponible, activando plano 2D SVG:', err); switchTo2DFallback();
+return;
+}
+
+scene = new THREE.Scene();
+scene.background = new THREE.Color(0xEAE2D2);
+
+camera = new THREE.PerspectiveCamera(42, viewport.clientWidth / Math.max(1, viewport.clientHeight), 0.5, 120);
+raycaster = new THREE.Raycaster(); pointer = new THREE.Vector2();
+
+// Luces Día cálido
+const hemiDay = new THREE.HemisphereLight(0xFFF8EB, 0xB89F7D, 0.9); const sunDay = new THREE.DirectionalLight(0xFFF4DC, 0.95); sunDay.position.set(14, 24, 16);
+sunDay.castShadow = true; sunDay.shadow.mapSize.width = 1024;
+sunDay.shadow.mapSize.height = 1024; scene.add(hemiDay, sunDay); dayLights.push(hemiDay, sunDay);
+
+// Luces Noche ámbar
+const ambNight = new THREE.AmbientLight(0x2F2340, 0.55);
+const p1 = new THREE.PointLight(0xFF9C3B, 1.8, 18); p1.position.set(-5.7, 3.8, -3.5);
+const p2 = new THREE.PointLight(0xFFB45A, 1.5, 20); p2.position.set(2.5, 3.8, -2.5);
+const p3 = new THREE.PointLight(0xFFAA44, 1.4, 18); p3.position.set(1.0, 3.5, 7.6); ambNight.visible = p1.visible = p2.visible = p3.visible = false;
+scene.add(ambNight, p1, p2, p3); nightLights.push(ambNight, p1, p2, p3);
+
+// Suelo interior de roble cálido
+const floorGeo = new THREE.BoxGeometry(18.5, 0.25, 12.2);
+const floorMat = new THREE.MeshStandardMaterial({ color: 0xD9B98C, roughness: 0.78 });
+const floor = new THREE.Mesh(floorGeo, floorMat); floor.position.set(0, -0.125, -0.8); floor.receiveShadow = true;
+scene.add(floor);
+
+// Suelo Terraza exterior (piedra clara)
+const deckGeo = new THREE.BoxGeometry(18.5, 0.2, 5.2);
+const deckMat = new THREE.MeshStandardMaterial({ color: 0xC8C0B2, roughness: 0.9 });
+const deck = new THREE.Mesh(deckGeo, deckMat); deck.position.set(0, -0.15, 7.9);
+deck.receiveShadow = true; scene.add(deck);
+// Paredes crema limpias (sin cocina/almacén/basuras)
+const wallMat = new THREE.MeshStandardMaterial({ color: 0xF6EFE2, roughness: 0.85 });
+const backWall = new THREE.Mesh(new THREE.BoxGeometry(18.7, 3.2, 0.35), wallMat);
+backWall.position.set(0, 1.6, -6.9); backWall.receiveShadow = true; scene.add(backWall);
+
+const leftWall = new THREE.Mesh(new THREE.BoxGeometry(0.35, 3.2, 12.4), wallMat); leftWall.position.set(-9.2, 1.6, -0.8);
+scene.add(leftWall);
+
+const rightWall = new THREE.Mesh(new THREE.BoxGeometry(0.35, 3.2, 12.4), wallMat);
+rightWall.position.set(9.2, 1.6, -0.8); scene.add(rightWall);
+
+// Cortina / separador sutil del Reservado
+const resWall = new THREE.Mesh(new THREE.BoxGeometry(0.18, 2.3, 6.2), new THREE.MeshStandardMaterial({ color: 0xB81E1E, roughness: 0.9, transparent: true, opacity: 0.72 }));
+resWall.position.set(-2.1, 1.15, -3.7); scene.add(resWall);
+
+// Barra de Pizza + Barra de Café contigua con tira LED cálida
+const counterMat = new THREE.MeshStandardMaterial({ color: 0x4A3A2E, roughness: 0.65 });
+const pizzaBar = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.05, 4.4), counterMat);
+pizzaBar.position.set(6.7, 0.525, 2.7); pizzaBar.castShadow = true; scene.add(pizzaBar);
+
+const ledStrip = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.08, 4.3), new THREE.MeshBasicMaterial({ color: 0xFBC118 }));
+ledStrip.position.set(6.12, 0.2, 2.7); scene.add(ledStrip);
+
+// Cristaleras frontales translúcidas y barra Ventana Alta
+const glassMat = new THREE.MeshStandardMaterial({ color: 0x8ECBE5, transparent: true, opacity: 0.28, roughness: 0.1 });
+const frontGlass = new THREE.Mesh(new THREE.BoxGeometry(18.4, 2.6, 0.12), glassMat);
+frontGlass.position.set(0, 1.3, 5.25); scene.add(frontGlass);
+const highCounter = new THREE.Mesh(new THREE.BoxGeometry(7.2, 1.0, 0.65), counterMat);
+highCounter.position.set(-4.6, 0.5, 4.88); scene.add(highCounter);
+
+// Jardineras terraza exterior
+const bushMat = new THREE.MeshStandardMaterial({ color: 0x4E7D4A, roughness: 0.85 });
+const potMat = new THREE.MeshStandardMaterial({ color: 0xD97A42, roughness: 0.75 });
+[-7.8, -0.4, 7.6].forEach(px => {
+const pot = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.6, 0.8), potMat); pot.position.set(px, 0.3, 9.8);
+const bush = new THREE.Mesh(new THREE.SphereGeometry(0.55, 10, 8), bushMat); bush.scale.set(1.2, 0.7, 0.85);
+bush.position.set(px, 0.75, 9.8); scene.add(pot, bush);
+});
+
+// Guirnalda de luces en terraza
+const bulbMat = new THREE.MeshBasicMaterial({ color: 0xFFF2C2 }); for (let bx = -6.5; bx <= 6.5; bx += 2.6) {
+const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.11, 8, 8), bulbMat); bulb.position.set(bx, 2.75, 7.6);
+scene.add(bulb);
+}
+
+// Crear Mesas y Etiquetas flotantes
+const labelsLayer = document.getElementById('labels-layer'); labelsLayer.innerHTML = '';
+TABLES.forEach(t => {
+const group = new THREE.Group(); group.position.set(t.x, 0, t.z); group.userData = { tableId: t.id };
+
+const topMat = new THREE.MeshStandardMaterial({ color: 0xFCF9F3, roughness: 0.45 });
+let topMesh;
+if (t.shape === 'round') {
+topMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 0.65, 0.1, 20), topMat);
+topMesh.position.y = 0.76;
+} else if (t.shape === 'stool' || t.shape === 'high') {
+topMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.12, 14), new THREE.MeshStandardMaterial({ color: 0xFF8200, roughness: 0.4 }));
+topMesh.position.y = t.shape === 'high' ? 0.78 : 0.72;
+} else {
+topMesh = new THREE.Mesh(new THREE.BoxGeometry(t.w, 0.1, t.d), topMat);
+topMesh.position.y = 0.76;
+}
+topMesh.castShadow = true; topMesh.receiveShadow = true; topMesh.userData = { tableId: t.id }; group.add(topMesh);
+
+// Pata
+const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.1, t.shape === 'high' ? 0.76 : 0.72, 8), new THREE.MeshStandardMaterial({ color: 0x26221E }));
+leg.position.y = (t.shape === 'high' ? 0.76 : 0.72) / 2; group.add(leg);
+
+// Sillas alrededor para mesas normales
+if (t.shape === 'rect' || t.shape === 'round') {
+const chairMat = new THREE.MeshStandardMaterial({ color: 0x5C4636, roughness:
+
+0.7 });
+
+
+const positions = t.cap === 2 ? [[0, -0.82], [0, 0.82]]
+: t.cap === 6 ? [[-0.7, -0.92], [0.7, -0.92], [-0.7, 0.92], [0.7, 0.92], [-1.35, 0], [1.35, 0]]
+: [[0, -0.92], [0, 0.92], [-0.92, 0], [0.92, 0]];
+positions.forEach(([cx, cz]) => {
+const chair = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.08, 0.42),
+
+chairMat);
+chair.position.set(cx, 0.46, cz); chair.castShadow = true; group.add(chair);
+});
+}
+
+scene.add(group);
+tableMeshes[t.id] = { group, topMesh, data: t };
+
+// Etiqueta HTML flotante
+const pin = document.createElement('button'); pin.type = 'button';
+pin.className = 'table-label-pin'; pin.textContent = t.label; pin.addEventListener('click', (e) => { e.stopPropagation(); selectTable(t.id);
+});
+labelsLayer.appendChild(pin); labelElements[t.id] = pin;
+});
+
+// Grupo dinámico para Mesa Imperial (Grupo 8+) imperialGroup = new THREE.Group(); imperialGroup.position.set(-5.7, 0, -3.5);
+imperialGroup.visible = false; scene.add(imperialGroup); rebuildImperialTableMesh(imperialGuests);
+
+const impPin = document.createElement('button'); impPin.type = 'button';
+impPin.className = 'table-label-pin is-imperial hidden'; impPin.textContent = `IMPERIAL (${imperialGuests})`; labelsLayer.appendChild(impPin); labelElements['IMPERIAL'] = impPin;
+
+bind3DControls(canvas); resize3D();
+new ResizeObserver(resize3D).observe(viewport); refresh3DSelectionColors();
+animate3D();
+}
+
+function rebuildImperialTableMesh(guests) { if (!imperialGroup) return;
+while (imperialGroup.children.length > 0) imperialGroup.remove(imperialGroup.children[0]);
+
+const len = 3.6 + ((guests - 8) / 14) * 2.2;
+const top = new THREE.Mesh(new THREE.BoxGeometry(len, 0.12, 1.55), new THREE.MeshStandardMaterial({ color: 0xC68B4E, roughness: 0.45 }));
+top.position.y = 0.78; top.castShadow = true; imperialGroup.add(top);
+
+// Velas cálidas centrales
+const candleMat = new THREE.MeshBasicMaterial({ color: 0xFBC118 }); [-len * 0.25, 0, len * 0.25].forEach(cx => {
+const c = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.22, 10), candleMat);
+c.position.set(cx, 0.94, 0); imperialGroup.add(c);
+});
+
+// Sillas dinámicas en los 2 lados largos + cabeceras
+const chairMat = new THREE.MeshStandardMaterial({ color: 0xFF8200, roughness: 0.5 });
+const perSide = Math.ceil((guests - 2) / 2); for (let i = 0; i < perSide; i++) {
+const x = -len / 2 + 0.45 + (i * (len - 0.9)) / Math.max(1, perSide - 1);
+const c1 = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.08, 0.42), chairMat); c1.position.set(x, 0.46, -0.98);
+const c2 = c1.clone();
+c2.position.set(x, 0.46, 0.98); imperialGroup.add(c1, c2);
+}
+const head1 = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.08, 0.42), chairMat);
+head1.position.set(-len / 2 - 0.35, 0.46, 0); const head2 = head1.clone(); head2.position.set(len / 2 + 0.35, 0.46, 0); imperialGroup.add(head1, head2);
+
+if (labelElements['IMPERIAL']) {
+labelElements['IMPERIAL'].textContent = `IMPERIAL (${guests} pax)`;
+}
+}
+
+function toggleImperialTable3D(show) { if (!imperialGroup) return; imperialGroup.visible = show;
+['M1', 'M2', 'M3', 'M4'].forEach(id => {
+if (tableMeshes[id]) tableMeshes[id].group.visible = !show;
+if (labelElements[id]) labelElements[id].classList.toggle('hidden', show);
+});
+if (labelElements['IMPERIAL']) { labelElements['IMPERIAL'].classList.toggle('hidden', !show);
+}
+}
+
+function refresh3DSelectionColors() { const reserved = getReservedTableIds();
+Object.entries(tableMeshes).forEach(([id, obj]) => { const pin = labelElements[id];
+const isSel = !isGroup8Active && id === selectedTableId; const isRes = reserved.has(id);
+if (isSel) { obj.topMesh.material.color.setHex(0xFF8200);
+} else if (isRes) { obj.topMesh.material.color.setHex(0xB81E1E);
+} else {
+obj.topMesh.material.color.setHex(obj.data.shape === 'stool' || obj.data.shape === 'high' ? 0xFF9F40 : 0xFCF9F3);
+}
+if (pin) {
+pin.classList.toggle('is-selected', isSel); pin.classList.toggle('is-reserved', isRes && !isSel);
+}
+});
+}
+function bind3DControls(canvas) { let dragging = false;
+let startX = 0, startY = 0, moved = false; let lastPinchDist = null;
+const pointers = new Map();
+
+canvas.addEventListener('pointerdown', (e) => { canvas.setPointerCapture(e.pointerId); pointers.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (pointers.size === 1) {
+dragging = true; moved = false; startX = e.clientX; startY = e.clientY;
+}
+});
+
+canvas.addEventListener('pointermove', (e) => { if (!pointers.has(e.pointerId)) return;
+const prev = pointers.get(e.pointerId); pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+if (pointers.size === 2) {
+const pts = Array.from(pointers.values());
+const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y); if (lastPinchDist !== null) {
+camState.goalRadius = Math.max(9, Math.min(34, camState.goalRadius - (dist - lastPinchDist) * 0.06));
+}
+lastPinchDist = dist; moved = true; return;
+}
+
+if (dragging) {
+const dx = e.clientX - prev.x; const dy = e.clientY - prev.y;
+if (Math.hypot(e.clientX - startX, e.clientY - startY) > 5) moved = true; camState.goalTheta -= dx * 0.008;
+camState.goalPhi = Math.max(0.32, Math.min(1.22, camState.goalPhi - dy * 0.007));
+}
+});
+
+canvas.addEventListener('pointerup', (e) => { pointers.delete(e.pointerId);
+if (pointers.size < 2) lastPinchDist = null;
+if (dragging && !moved && pointers.size === 0) { const rect = canvas.getBoundingClientRect();
+pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1; pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1; raycaster.setFromCamera(pointer, camera);
+const pickables = Object.values(tableMeshes).filter(m => m.group.visible).map(m => m.topMesh);
+const hits = raycaster.intersectObjects(pickables, false); if (hits.length > 0 && hits[0].object.userData.tableId) { selectTable(hits[0].object.userData.tableId);
+}
+}
+dragging = false;
+});
+
+canvas.addEventListener('wheel', (e) => { e.preventDefault();
+camState.goalRadius = Math.max(9, Math.min(34, camState.goalRadius + e.deltaY * 0.015));
+}, { passive: false });
+}
+
+function resize3D() {
+if (!renderer || !camera || use2DMode) return;
+const vp = document.getElementById('map3d-viewport'); const w = vp.clientWidth;
+const h = Math.max(1, vp.clientHeight); camera.aspect = w / h; camera.updateProjectionMatrix(); renderer.setSize(w, h, false);
+}
+
+function projectLabel(vec3, pinEl, w, h) { const p = vec3.clone().project(camera);
+if (p.z > 1) { pinEl.style.opacity = '0'; return; } pinEl.style.opacity = '1';
+pinEl.style.left = `${(p.x * 0.5 + 0.5) * w}px`; pinEl.style.top = `${(-p.y * 0.5 + 0.5) * h}px`;
+}
+
+function animate3D() {
+animFrameId = requestAnimationFrame(animate3D); if (use2DMode || !renderer || !camera) return;
+
+// Suavizado / damping de cámara
+camState.theta += (camState.goalTheta - camState.theta) * 0.09; camState.phi += (camState.goalPhi - camState.phi) * 0.09; camState.radius += (camState.goalRadius - camState.radius) * 0.09; camState.target.x += (camState.goalTarget.x - camState.target.x) * 0.09; camState.target.z += (camState.goalTarget.z - camState.target.z) * 0.09;
+const sinPhi = Math.sin(camState.phi); camera.position.set(
+camState.target.x + camState.radius * sinPhi * Math.sin(camState.theta), camState.target.y + camState.radius * Math.cos(camState.phi), camState.target.z + camState.radius * sinPhi * Math.cos(camState.theta)
+);
+camera.lookAt(camState.target.x, camState.target.y, camState.target.z); renderer.render(scene, camera);
+const vp = document.getElementById('map3d-viewport'); const w = vp.clientWidth, h = vp.clientHeight; Object.entries(tableMeshes).forEach(([id, obj]) => {
+if (!obj.group.visible) return;
+projectLabel(new THREE.Vector3(obj.data.x, 1.15, obj.data.z), labelElements[id], w, h);
+});
+if (imperialGroup && imperialGroup.visible && labelElements['IMPERIAL']) { projectLabel(new THREE.Vector3(-5.7, 1.45, -3.5), labelElements['IMPERIAL'], w, h);
+}
+}
+
+/* === FALLBACK / MODO PLANO 2D SVG INTERACTIVO === */
+function render2DMap() {
+const svg = document.getElementById('map2d-svg'); const reserved = getReservedTableIds();
+const mapX = (x) => 450 + x * 44; const mapY = (z) => 240 + z * 30;
+
+let out = `
+<rect x="20" y="20" width="860" height="370" rx="18" fill="#D9B98C" stroke="#181614" stroke-width="4"/>
+<rect x="20" y="400" width="860" height="140" rx="16" fill="#C8C0B2" stroke="#181614" stroke-width="3" stroke-dasharray="10 6"/>
+<text x="50" y="48" font-family="JetBrains Mono, monospace" font-size="13" font-weight="800" fill="#B81E1E">RESERVADO (Mesas 1–4)</text>
+<text x="390" y="48" font-family="JetBrains Mono, monospace" font-size="13" font-weight="800" fill="#181614">SALÓN PRINCIPAL</text>
+<text x="690" y="260" font-family="JetBrains Mono, monospace" font-size="11" font-weight="800" fill="#181614">BARRA PIZZA</text>
+<text x="45" y="425" font-family="JetBrains Mono, monospace" font-size="12" font-weight="800" fill="#181614">TERRAZA EXTERIOR (T1–T4)</text>
+`;
+
+if (isGroup8Active) { out += `
+<rect x="${mapX(-8.2)}" y="${mapY(-4.4)}" width="220" height="58" rx="10" fill="#FBC118" stroke="#181614" stroke-width="3"/>
+<text x="${mapX(-5.7)}" y="${mapY(-3.3)}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13" font-weight="800" fill="#181614">IMPERIAL (${imperialGuests} pax)</text>
+`;
+}
+
+TABLES.forEach(t => {
+if (isGroup8Active && ['M1', 'M2', 'M3', 'M4'].includes(t.id)) return; const cx = mapX(t.x), cy = mapY(t.z);
+const isSel = !isGroup8Active && t.id === selectedTableId; const isRes = reserved.has(t.id);
+const fill = isSel ? '#FF8200' : (isRes ? '#B81E1E' : '#FCF9F3'); const txtFill = (isSel || isRes) ? '#FFFFFF' : '#181614';
+out += `
+<g style="cursor:pointer" onclick="selectTable('${t.id}')">
+<rect x="${cx - (t.w * 20)}" y="${cy - (t.d * 14)}" width="${t.w * 40}" height="${t.d * 28}" rx="8" fill="${fill}" stroke="#181614" stroke-width="2.5"/>
+<text x="${cx}" y="${cy + 4}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" font-weight="800" fill="${txtFill}">${t.label}</text>
+</g>
+`;
+});
+
+svg.innerHTML = out;
+}
+
+function switchTo2DFallback() { use2DMode = true;
+document.getElementById('baffo-3d-canvas').classList.add('hidden'); document.getElementById('labels-layer').classList.add('hidden'); document.getElementById('map2d-container').classList.remove('hidden'); document.getElementById('btn-view-mode').textContent = 'Vista: 2D'; render2DMap();
+}
+
+document.getElementById('btn-view-mode').addEventListener('click', () => { use2DMode = !use2DMode;
+document.getElementById('baffo-3d-canvas').classList.toggle('hidden', use2DMode); document.getElementById('labels-layer').classList.toggle('hidden', use2DMode); document.getElementById('map2d-container').classList.toggle('hidden', !use2DMode); document.getElementById('btn-view-mode').textContent = use2DMode ? 'Vista: 2D' :
+'Vista: 3D';
+if (use2DMode) render2DMap(); else resize3D();
+});
+
+document.getElementById('btn-lighting').addEventListener('click', () => { isNightMode = !isNightMode;
+document.getElementById('btn-lighting').textContent = isNightMode ? '☾ Noche ámbar' : '☀ Día cálido';
+if (scene) {
+scene.background = new THREE.Color(isNightMode ? 0x1F1824 : 0xEAE2D2); dayLights.forEach(l => l.visible = !isNightMode);
+nightLights.forEach(l => l.visible = isNightMode);
+}
+});
+
+document.getElementById('btn-reset-cam').addEventListener('click', () => flyCameraTo(0, 1.2, 23.5, 0.45, 0.78));
+
+const vpEl = document.getElementById('map3d-viewport'); document.getElementById('btn-fullscreen').addEventListener('click', () => { vpEl.classList.add('is-fullscreen');
+document.getElementById('btn-exit-fullscreen').classList.remove('hidden'); setTimeout(resize3D, 50);
+});
+document.getElementById('btn-exit-fullscreen').addEventListener('click', () => { vpEl.classList.remove('is-fullscreen');
+document.getElementById('btn-exit-fullscreen').classList.add('hidden'); setTimeout(resize3D, 50);
+});
+
+/* === INICIALIZACIÓN === */
+window.addEventListener('DOMContentLoaded', () => { applyCustomAssets();
+renderMenu(); renderCart(); renderReservationsList(); updateSelectedTableUI();
+if (window.location.hash === '#reservas') { setTimeout(scrollToReservas, 350);
+}
+});
+
+window.addEventListener('load', () => { init3DEngine();
+});
+</script>
+</body>
+</html>
+```
